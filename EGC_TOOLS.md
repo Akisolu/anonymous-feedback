@@ -1,6 +1,6 @@
 # EGC_TOOLS.md — Global toolbox (not copied into the repo)
 
-This project imports **only** the adapted PHP rules in `.opencode/rules/*.md`. Everything else is consumed from the global EGC installation at `~/.config/opencode/` (Windows: `%APPDATA%\opencode\`). Do not copy `agents/` or `skills/` folders into the repository.
+Local instructions are `AGENTS.md`, `RULES.md`, `MEMORY.md` and `.opencode/rules/*.md` (see `opencode.json`). The global EGC installation at `~/.config/opencode/` (Windows: `%APPDATA%\opencode\`) supplies the skills, agents and slash commands listed below; those are **not** copied into this repository. Do not copy `agents/` or `skills/` folders here.
 
 ## Relevant global skills (invoked by context)
 

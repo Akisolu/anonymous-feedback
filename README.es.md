@@ -116,7 +116,7 @@ docker compose exec app composer check
 
 4. Usa la API: `GET http://localhost:8000/ping` y `POST http://localhost:8000/api/feedbacks` con `{"message":"..."}` (entrada prototipo). Dentro del contenedor: `docker compose exec db psql -U <DB_USERNAME> -d <DB_DATABASE>`. Un test de integración saltado **no** cuenta como verde: verifica que `db` y `redis` estén *healthy*.
 
-Para aplicar el esquema manualmente en una base de datos nueva: `docker compose exec app php bin/migrate.php`. `seed.sql` es solo un placeholder; Docker lo monta en la inicialización.
+Docker aplica `schema.sql` y `seed.sql` automáticamente al crear el volumen; no ejecutes `bin/migrate.php` contra el servicio `db` ya inicializado porque el script no es idempotente. Para una base externa realmente vacía: `docker compose exec app php bin/migrate.php`. `seed.sql` es solo un placeholder; Docker lo monta en la inicialización.
 
 ### Notas específicas de Docker
 

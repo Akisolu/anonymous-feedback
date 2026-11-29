@@ -5,7 +5,7 @@
 **Focus:** Authentication, Authorization, Backend Security, and Automated Testing.
 
 > [!IMPORTANT]
-> **Status (2026-11):** target requirements, not current behavior. Implemented: RF-01, RF-02 (DB default `state_id=1`/`unread` + `created_at`), RNF-04, RNF-07 (Redis; today the key is the raw client IP, **not** the blind hash in BN-02), BN-03. Planned: RF-03–RF-07, RNF-01/02/03/05/06, BN-01/02/04. `/admin/dashboard` and `config/routes.php` do not exist yet.
+> **Status (2026-11):** target requirements, not current behavior. Implemented in the domain layer: RF-01, RF-02 (DB default `state_id=1`/`unread` + `created_at`), RNF-04, RNF-07 (Redis; today the key is the raw client IP, **not** the blind hash in BN-02), BN-03. The live `POST /api/feedbacks` prototype in `public/index.php` is not wired to `FeedbackController`, so it currently does not enforce RNF-07 or BN-03. Planned: RF-03–RF-07, RNF-01/02/03/05/06, BN-01/02/04. `/admin/dashboard` and `config/routes.php` do not exist yet.
 
 ---
 

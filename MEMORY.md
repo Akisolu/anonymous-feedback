@@ -19,7 +19,7 @@ The `$c->get(Capsule::class)` call was removed from the controller factory in `c
 ## Current state (snapshot)
 - **Done and tested:** `FeedbackController` (201/422/429), `RateLimiter`, `FeedbackRepositoryInterface` + `FeedbackRepository`, `Feedback` model, the PHP-DI container in `config/container.php`, and the audit trigger in `schema.sql`.
 - **DX configured:** `pint.json` (`laravel` preset + `declare_strict_types`), `phpstan.neon` (level 6, `src/` and `tests/`) and scripts `composer lint|fix|stan|test|check`. Note: `require-dev` currently declares only `phpunit/phpunit`; install `laravel/pint` and `phpstan/phpstan` with `composer require --dev` before running `composer check`.
-- **Still unwired:** `public/index.php` and `config/routes.php` with respect to `FastRoute` + PHP-DI.
+- **Still unwired:** `public/index.php` to `FeedbackController`/`FastRoute`; `config/routes.php` does not exist yet. The prototype already loads the PHP-DI container and resolves `PDO` from it.
 
 ## Immediate backlog
 1. Create `config/routes.php` with `FastRoute` and dispatch from `public/index.php` through the PHP-DI container (only on explicit request).

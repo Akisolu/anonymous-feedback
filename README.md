@@ -4,7 +4,7 @@ API for sending and storing anonymous comments. It is built with **native PHP** 
 
 ## 🚀 Description
 
-The project allows any unauthenticated user to submit feedback anonymously via `POST /api/feedbacks`. Implemented: request validation, PostgreSQL persistence with an audit trigger, and Redis rate limiting. The administrator (`Owner`) login/dashboard described in `docs/` is a **target design, not implemented yet**.
+The domain layer implements request validation, PostgreSQL persistence and Redis rate limiting; the current HTTP prototype in `public/index.php` accepts `POST /api/feedbacks` but is not wired to those controller features yet. The administrator (`Owner`) login/dashboard described in `docs/` is a **target design, not implemented yet**.
 
 > [!NOTE]
 > 🚧 **Work in Progress**  
@@ -103,7 +103,7 @@ docker compose exec app composer check
 
 4. Use the API: `GET http://localhost:8000/ping` and `POST http://localhost:8000/api/feedbacks` with `{"message":"..."}` (prototype entrypoint). Inside the DB container: `docker compose exec db psql -U <DB_USERNAME> -d <DB_DATABASE>`. A skipped integration test does **not** count as green: check that `db` and `redis` are healthy.
 
-To apply the schema manually on a fresh database: `docker compose exec app php bin/migrate.php`. `seed.sql` is only a placeholder; Docker mounts it at initialization.
+Docker applies `schema.sql` and `seed.sql` automatically when the volume is created; do not run `bin/migrate.php` against an already initialized `db` service because the script is not idempotent. For a genuinely empty external database: `docker compose exec app php bin/migrate.php`. `seed.sql` is only a placeholder mounted by Docker at initialization.
 
 ## 🧪 Installation locally (without Docker)
 
