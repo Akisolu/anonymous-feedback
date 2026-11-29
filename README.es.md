@@ -24,8 +24,7 @@ El proyecto permite a cualquier usuario no autenticado enviar feedback de forma 
 - Los envíos de feedback son anónimos y no requieren autenticación.
 - `FeedbackController::store()` responde `422` si `message` falta, está vacío o supera 1000 caracteres; `429` si se supera el límite; `201` si se crea.
 - Los cambios de estado se auditan en `feedback_records` mediante el trigger `feedback_state_change()` (trigger presente; flujo de administración pendiente).
-- Redis aplica un límite configurable por IP de cliente con claves `feedback_rate_limit:<ip>` (por defecto 10 peticiones / 600 s). La IP solo vive en la clave temporal de Redis; **no** se persiste en PostgreSQL.
-- El hash ciego `SHA-256(IP + sal_diaria)` de `docs/REQUIREMENTS.md` es una regla objetivo, no el comportamiento actual.
+- Redis aplica un límite configurable por cliente con claves `feedback_rate_limit:sha256(IP + día UTC + RATE_LIMIT_SALT)` (por defecto 10 peticiones / 600 s). La IP en claro nunca se almacena; el hash ciego rota a medianoche UTC.
 
 ## 🛠 Requisitos previos
 

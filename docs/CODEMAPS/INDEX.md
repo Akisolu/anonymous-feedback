@@ -25,8 +25,9 @@ HTTP client
 
 | Module | Purpose | Exports / API | Dependencies |
 | --- | --- | --- | --- |
-| `src/Controllers/FeedbackController.php` | HTTP transport: rate limit, validation, JSON | `__construct(FeedbackRepositoryInterface, RateLimiter, ?int, ?int)`, `store(Request): JsonResponse` | `FeedbackRepositoryInterface`, `RateLimiter`, Symfony `Request`/`JsonResponse` |
+| `src/Controllers/FeedbackController.php` | HTTP transport: rate limit, validation, JSON | `__construct(FeedbackRepositoryInterface, RateLimiter, RateLimitKeyGenerator, ?int, ?int)`, `store(Request): JsonResponse` | `FeedbackRepositoryInterface`, `RateLimiter`, `RateLimitKeyGenerator`, Symfony `Request`/`JsonResponse` |
 | `src/Services/RateLimiter.php` | Redis counter with TTL | `tooManyAttempts()`, `hit()`, `attempts()`, `resetAttempts()` | `Predis\Client` |
+| `src/Services/RateLimitKeyGenerator.php` | Blind daily rate-limit key | `generate(string): string` | `RATE_LIMIT_SALT`, UTC day |
 | `src/Repositories/FeedbackRepositoryInterface.php` | Persistence contract | `create(string): array`, `findById(int): ?array` | — |
 | `src/Repositories/FeedbackRepository.php` | Eloquent implementation | same interface | `Feedback` model, global `Capsule` |
 | `src/Models/Feedback.php` | Eloquent model | `Feedback::create()`, `Feedback::find()` | `illuminate/database` |
@@ -40,7 +41,7 @@ HTTP client
 ## Data Flow
 
 1. `FeedbackController::__construct()` resolves `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_DECAY` from `$_ENV` with `isset` + `!== ''` guards and a `max(1, ...)` floor (defaults `10` / `600`).
-2. `store()` derives key `feedback_rate_limit:<clientIp>` and calls `RateLimiter::tooManyAttempts()` → `429` when true.
+2. `store()` derives the key via `RateLimitKeyGenerator` as `feedback_rate_limit:sha256(IP + UTC day + RATE_LIMIT_SALT)` and calls `RateLimiter::tooManyAttempts()` → `429` when true.
 3. JSON body is decoded; `message` must be a trimmed string of 1–1000 chars → `422` otherwise.
 4. `RateLimiter::hit()` increments the key and sets the TTL only on the first hit.
 5. `FeedbackRepositoryInterface::create()` persists via Eloquent; response is `201` with `status: success` and `data`.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use Akisolu\AnonymousFeedback\Controllers\FeedbackController;
+use Akisolu\AnonymousFeedback\Repositories\FeedbackRepositoryInterface;
 use Akisolu\AnonymousFeedback\Services\RateLimiter;
 use Akisolu\AnonymousFeedback\Services\RateLimitKeyGenerator;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,19 @@ class FeedbackControllerTest extends TestCase
         /** @var ContainerInterface $container */
         $this->container = require __DIR__ . '/../../config/container.php';
         $this->rateLimiter = $this->container->get(RateLimiter::class);
-        $this->keyGenerator = $this->container->get(RateLimitKeyGenerator::class);
+
+        /** @var array<string,mixed> $config */
+        $config = $this->container->get('config');
+        $this->keyGenerator = new RateLimitKeyGenerator((string) $config['rate_limit']['salt'], '2026-11-29');
+    }
+
+    private function controller(): FeedbackController
+    {
+        return new FeedbackController(
+            $this->container->get(FeedbackRepositoryInterface::class),
+            $this->rateLimiter,
+            $this->keyGenerator
+        );
     }
 
     public function testStoreCreatesFeedbackAndReturns201Created(): void
@@ -33,8 +46,7 @@ class FeedbackControllerTest extends TestCase
         $ip = '10.0.0.1';
         $this->rateLimiter->resetAttempts($this->keyGenerator->generate($ip));
 
-        /** @var FeedbackController $controller */
-        $controller = $this->container->get(FeedbackController::class);
+        $controller = $this->controller();
 
         $payload = json_encode(['message' => 'Integration test feedback.']);
         $request = Request::create(
@@ -69,8 +81,7 @@ class FeedbackControllerTest extends TestCase
         $this->rateLimiter->hit($key);
     }
 
-    /** @var FeedbackController $controller */
-    $controller = $this->container->get(FeedbackController::class);
+    $controller = $this->controller();
 
     $payload = json_encode(['message' => 'Should be rejected by rate limit.']);
     $request = Request::create(
@@ -90,8 +101,7 @@ class FeedbackControllerTest extends TestCase
 
     public function testStoreReturns422WhenMessageIsEmpty(): void
     {
-        /** @var FeedbackController $controller */
-        $controller = $this->container->get(FeedbackController::class);
+        $controller = $this->controller();
 
         $payload = json_encode(['message' => '']);
         $request = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], $payload);
@@ -103,8 +113,7 @@ class FeedbackControllerTest extends TestCase
 
     public function testStoreReturns422WhenMessageExceedsMaxLength(): void
     {
-        /** @var FeedbackController $controller */
-        $controller = $this->container->get(FeedbackController::class);
+        $controller = $this->controller();
 
         $payload = json_encode(['message' => str_repeat('b', 1001)]);
         $request = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], $payload);
@@ -123,8 +132,7 @@ class FeedbackControllerTest extends TestCase
         $this->rateLimiter->resetAttempts($key);
         $this->rateLimiter->resetAttempts($rawKey);
 
-        /** @var FeedbackController $controller */
-        $controller = $this->container->get(FeedbackController::class);
+        $controller = $this->controller();
 
         $payload = json_encode(['message' => 'Hashed key verification.']);
         $request = Request::create(

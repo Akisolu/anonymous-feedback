@@ -24,8 +24,7 @@ The domain layer implements request validation, PostgreSQL persistence and Redis
 - Feedback submissions are anonymous and do not require authentication.
 - `FeedbackController::store()` returns `422` for an empty/missing or >1000-char `message`, `429` when the rate limit is hit, and `201` on success.
 - Status changes are audited in `feedback_records` by the PostgreSQL trigger `feedback_state_change()` (trigger present; admin workflow is planned).
-- Redis applies a configurable per-client-IP limit via `feedback_rate_limit:<ip>` keys (defaults: 10 requests / 600 s). The IP is used only as a temporary Redis key; it is **not** persisted to PostgreSQL.
-- The blind `SHA-256(IP + daily salt)` scheme in `docs/REQUIREMENTS.md` is a target rule, not current behavior.
+- Redis applies a configurable per-client limit with `feedback_rate_limit:sha256(IP + UTC day + RATE_LIMIT_SALT)` keys (defaults: 10 requests / 600 s). The raw IP is never stored; the blind hash rotates at UTC midnight.
 
 ## 🛠 Prerequisites
 

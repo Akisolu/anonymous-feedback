@@ -5,7 +5,7 @@
 **Enfoque:** Autenticación, Autorización, Seguridad Backend y Pruebas Automatizadas.
 
 > [!IMPORTANT]
-> **Estado (2026-11):** requisitos objetivo, no comportamiento actual. Implementado: RF-01, RF-02 (`state_id=1`/`unread` y `created_at` por defecto en BD), RNF-04, RNF-07 (Redis; hoy la clave es la IP del cliente en texto plano, **no** el hash ciego de RN-02), RN-03. Pendiente: RF-03–RF-07, RNF-01/02/03/05/06, RN-01/02/04. `/admin/dashboard` y `config/routes.php` no existen todavía.
+> **Estado (2026-11):** requisitos objetivo, no comportamiento actual. Implementado en la capa de dominio: RF-01, RF-02 (`state_id=1`/`unread` y `created_at` por defecto en BD), RNF-04, RNF-07 (Redis con hash SHA-256 y sal diaria de la IP del cliente, según BN-02), BN-02, BN-03. La ruta viva `POST /api/feedbacks` de `public/index.php` no está cableada a `FeedbackController`, por lo que no aplica RNF-07, BN-02 ni BN-03. Pendiente: RF-03–RF-07, RNF-01/02/03/05/06, BN-01/04. `/admin/dashboard` y `config/routes.php` no existen todavía.
 
 ---
 
