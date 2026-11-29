@@ -3,7 +3,7 @@
 Rules only. Commands live in `AGENTS.md`; the rationale lives in `MEMORY.md`.
 
 ## Architecture
-- Controller path: `HTTP Request → FeedbackController → (RateLimiter → Redis) + (FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL)`. `public/index.php` remains an intentionally disconnected prototype until explicitly requested.
+- Controller path: `HTTP Request → FeedbackController → (RateLimitKeyGenerator → RateLimiter → Redis) + (FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL)`. `public/index.php` remains an intentionally disconnected prototype until explicitly requested.
 - **Forbidden** in Controllers and Services: instantiating `Feedback` (Eloquent), using `Capsule`, executing SQL or using `PDO` directly. All persistence goes through `FeedbackRepositoryInterface`.
 - **Forbidden** to resolve production dependencies outside `config/container.php`. In particular, do not call `$c->get(Capsule::class)` from controllers or controller factories: the global Eloquent bootstrap lives only in the `FeedbackRepositoryInterface` factory.
 - Exact PSR-4 namespaces: `Akisolu\AnonymousFeedback\` → `src/`, `Tests\` → `tests/`.

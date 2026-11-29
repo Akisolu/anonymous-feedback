@@ -20,7 +20,7 @@ The `$c->get(Capsule::class)` call was removed from the controller factory in `c
 `Akisolu\AnonymousFeedback\Services\RateLimitKeyGenerator` derives the Redis key as `feedback_rate_limit:sha256(IP|UTC day|RATE_LIMIT_SALT)`; `FeedbackController` no longer stores the raw IP. The UTC day rotates automatically and the existing Redis TTL still applies. Reason: BN-02 forbids plain-text IP persistence and requires a blind daily salt; `RATE_LIMIT_SALT` is mandatory and CI supplies `ci-test-salt`.
 
 ## Current state (snapshot)
-- **Done and tested:** `FeedbackController` (201/422/429), `RateLimiter`, `RateLimitKeyGenerator` (hashed daily key), `FeedbackRepositoryInterface` + `FeedbackRepository`, `Feedback` model, the PHP-DI container in `config/container.php`, and the audit trigger in `schema.sql`.
+- **Implemented with unit/integration tests written:** `FeedbackController` (201/422/429), `RateLimiter`, `RateLimitKeyGenerator` (hashed daily key), `FeedbackRepositoryInterface` + `FeedbackRepository`, `Feedback` model, the PHP-DI container in `config/container.php`, and the audit trigger in `schema.sql`. `composer check` has not been executed here yet; see `TODO.md`.
 - **DX configured:** `pint.json` (`laravel` preset + `declare_strict_types`), `phpstan.neon` (level 6, `src/` and `tests/`) and scripts `composer lint|fix|stan|test|check`. Note: `require-dev` currently declares only `phpunit/phpunit`; install `laravel/pint` and `phpstan/phpstan` with `composer require --dev` before running `composer check`.
 - **Still unwired:** `public/index.php` to `FeedbackController`/`FastRoute`; `config/routes.php` does not exist yet. The prototype already loads the PHP-DI container and resolves `PDO` from it.
 

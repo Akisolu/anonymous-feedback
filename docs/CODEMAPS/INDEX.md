@@ -1,6 +1,6 @@
 # Backend / API Codemap
 
-**Last Updated:** 2026-11-28
+**Last Updated:** 2026-11-29
 **Entry Points:** `public/index.php` (prototype HTTP), `config/container.php` (PHP-DI bootstrap), `bin/migrate.php` (schema replay), `phpunit.xml` (test bootstrap)
 **Scope:** `src/`, `config/`, `tests/`, `public/`, `bin/`, `schema.sql`, `seed.sql`
 
