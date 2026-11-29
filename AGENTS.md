@@ -6,7 +6,7 @@ Entry point for any agent. **Read `RULES.md` before writing code** and consult `
 REST API for anonymous feedback with a dual purpose: (1) a decoupled, TDD-tested backend built with 3-layer Clean Architecture; (2) a progressive bridge towards Laravel (standalone Eloquent, `laravel/pint`, Laravel conventions). Runtime: PHP 8.4 in Docker, PostgreSQL 16 + Redis.
 
 ## Architecture and directory map
-Intended flow: `HTTP Request → FeedbackController → RateLimitKeyGenerator (hashed key) → RateLimiter → Redis; FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL`. Detailed map: `docs/CODEMAPS/INDEX.md`.
+Intended flow: `HTTP Request → FeedbackController → { RateLimitKeyGenerator (hashed key) → RateLimiter → Redis; FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL } `. Detailed map: `docs/CODEMAPS/INDEX.md`.
 
 - **`src/Controllers/`** — `Akisolu\AnonymousFeedback\Controllers\FeedbackController`: `store(Request): JsonResponse`; coordinates rate limiting (429), validation (422) and creation (201).
 - **`src/Services/`** — `RateLimiter` (`INCR`/`EXPIRE` on Redis via `Predis\Client`) and `RateLimitKeyGenerator` (SHA-256 daily-salted key).
