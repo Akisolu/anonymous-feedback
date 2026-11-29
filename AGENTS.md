@@ -6,13 +6,13 @@ Entry point for any agent. **Read `RULES.md` before writing code** and consult `
 REST API for anonymous feedback with a dual purpose: (1) a decoupled, TDD-tested backend built with 3-layer Clean Architecture; (2) a progressive bridge towards Laravel (standalone Eloquent, `laravel/pint`, Laravel conventions). Runtime: PHP 8.4 in Docker, PostgreSQL 16 + Redis.
 
 ## Architecture and directory map
-Intended flow: `HTTP Request → Controller → Service (RateLimiter) + FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL / Redis`. Detailed map: `docs/CODEMAPS/INDEX.md`.
+Intended flow: `HTTP Request → FeedbackController → { RateLimitKeyGenerator (hashed key) → RateLimiter → Redis; FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL } `. Detailed map: `docs/CODEMAPS/INDEX.md`.
 
 - **`src/Controllers/`** — `Akisolu\AnonymousFeedback\Controllers\FeedbackController`: `store(Request): JsonResponse`; coordinates rate limiting (429), validation (422) and creation (201).
-- **`src/Services/`** — `Akisolu\AnonymousFeedback\Services\RateLimiter`: `INCR`/`EXPIRE` on Redis via `Predis\Client`.
+- **`src/Services/`** — `RateLimiter` (`INCR`/`EXPIRE` on Redis via `Predis\Client`) and `RateLimitKeyGenerator` (SHA-256 daily-salted key).
 - **`src/Repositories/`** — `FeedbackRepositoryInterface` and its Eloquent implementation `FeedbackRepository`.
 - **`src/Models/`** — `Feedback extends Model`: table `feedbacks`, PK `feedback_id`, `$timestamps = false`.
-- **`config/`** — `config.php` (Dotenv `safeLoad`; keys `DB_*`, `REDIS_*`, `RATE_LIMIT_*`) and `container.php` (PHP-DI: `PDO`, `Capsule`, `Predis\Client`, `RateLimiter`, `FeedbackRepositoryInterface`, `FeedbackController`). **`config/routes.php` does not exist yet.**
+- **`config/`** — `config.php` (Dotenv `safeLoad`; keys `DB_*`, `REDIS_*`, `RATE_LIMIT_*`) and `container.php` (PHP-DI: `PDO`, `Capsule`, `Predis\Client`, `RateLimiter`, `RateLimitKeyGenerator`, `FeedbackRepositoryInterface`, `FeedbackController`). **`config/routes.php` does not exist yet.**
 - **`tests/Unit/`** — isolated scenarios with mocks and `Tests\Support\FakeRedisClient`.
 - **`tests/Integration/`** — scenarios with real PostgreSQL/Redis. `IntegrationTestCase` skips PostgreSQL (`PDOException`) connection failures; Redis/Predis failures surface as test errors. A skip is **not** green. `FeedbackControllerTest` extends `TestCase` directly.
 - **`tests/Support/`** — `FakeRedisClient` (in-memory Predis double).

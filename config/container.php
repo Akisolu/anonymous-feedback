@@ -8,6 +8,7 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 use Predis\Client as RedisClient;
 
 use Akisolu\AnonymousFeedback\Services\RateLimiter;
+use Akisolu\AnonymousFeedback\Services\RateLimitKeyGenerator;
 use Akisolu\AnonymousFeedback\Repositories\FeedbackRepositoryInterface;
 use Akisolu\AnonymousFeedback\Repositories\FeedbackRepository;
 use Akisolu\AnonymousFeedback\Controllers\FeedbackController;
@@ -56,6 +57,10 @@ $builder->addDefinitions([
         return new RateLimiter($c->get(RedisClient::class));
     },
 
+    RateLimitKeyGenerator::class => function (ContainerInterface $c) {
+        return new RateLimitKeyGenerator((string) $c->get('config')['rate_limit']['salt']);
+    },
+
     FeedbackRepositoryInterface::class => function (ContainerInterface $c) {
         $c->get(Capsule::class);
         return new FeedbackRepository();
@@ -64,7 +69,8 @@ $builder->addDefinitions([
     FeedbackController::class => function (ContainerInterface $c) {
         return new FeedbackController(
             $c->get(FeedbackRepositoryInterface::class),
-            $c->get(RateLimiter::class)
+            $c->get(RateLimiter::class),
+            $c->get(RateLimitKeyGenerator::class)
         );
     },
 ]);

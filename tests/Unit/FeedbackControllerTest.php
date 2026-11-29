@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use Akisolu\AnonymousFeedback\Controllers\FeedbackController;
 use Akisolu\AnonymousFeedback\Repositories\FeedbackRepositoryInterface;
 use Akisolu\AnonymousFeedback\Services\RateLimiter;
+use Akisolu\AnonymousFeedback\Services\RateLimitKeyGenerator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +16,18 @@ class FeedbackControllerTest extends TestCase
 {
     private const MAX_REQUESTS = 10;
     private const DECAY_SECONDS = 600;
+    private const KEY_SALT = 'unit-test-salt';
+    private const KEY_DAY = '2026-11-29';
+
+    private function keyGenerator(): RateLimitKeyGenerator
+    {
+        return new RateLimitKeyGenerator(self::KEY_SALT, self::KEY_DAY);
+    }
+
+    private function keyFor(string $ip): string
+    {
+        return $this->keyGenerator()->generate($ip);
+    }
 
 public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
 {
@@ -25,10 +38,10 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
     $limiterCase1 = $this->createMock(RateLimiter::class);
     $limiterCase1->expects($this->once())
         ->method('tooManyAttempts')
-        ->with('feedback_rate_limit:127.0.0.1', 10)
+        ->with($this->keyFor('127.0.0.1'), 10)
         ->willReturn(false);
 
-    $controller1 = new FeedbackController($repositoryMock1, $limiterCase1);
+    $controller1 = new FeedbackController($repositoryMock1, $limiterCase1, $this->keyGenerator());
     $request1 = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['message' => 'Test']));
     $controller1->store($request1);
 
@@ -39,10 +52,10 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
     $limiterCase2 = $this->createMock(RateLimiter::class);
     $limiterCase2->expects($this->once())
         ->method('tooManyAttempts')
-        ->with('feedback_rate_limit:127.0.0.1', 10)
+        ->with($this->keyFor('127.0.0.1'), 10)
         ->willReturn(false);
 
-    $controller2 = new FeedbackController($repositoryMock2, $limiterCase2);
+    $controller2 = new FeedbackController($repositoryMock2, $limiterCase2, $this->keyGenerator());
     $request2 = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['message' => 'Test']));
     $controller2->store($request2);
 
@@ -53,10 +66,10 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
     $limiterCase3 = $this->createMock(RateLimiter::class);
     $limiterCase3->expects($this->once())
         ->method('tooManyAttempts')
-        ->with('feedback_rate_limit:127.0.0.1', 15)
+        ->with($this->keyFor('127.0.0.1'), 15)
         ->willReturn(false);
 
-    $controller3 = new FeedbackController($repositoryMock3, $limiterCase3);
+    $controller3 = new FeedbackController($repositoryMock3, $limiterCase3, $this->keyGenerator());
     $request3 = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['message' => 'Test']));
     $controller3->store($request3);
 }
@@ -64,7 +77,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
     public function testStoreCreatesFeedbackWhenRateLimitIsNotExceeded(): void
     {
         $ip = '127.0.0.1';
-        $key = "feedback_rate_limit:{$ip}";
+        $key = $this->keyFor($ip);
 
         $rateLimiterMock = $this->createMock(RateLimiter::class);
         $rateLimiterMock->expects($this->once())
@@ -90,6 +103,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
         $controller = new FeedbackController(
             $repositoryMock, 
             $rateLimiterMock, 
+            $this->keyGenerator(), 
             self::MAX_REQUESTS, 
             self::DECAY_SECONDS
         );
@@ -116,7 +130,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
     public function testStoreReturns429WhenRateLimitIsExceeded(): void
     {
         $ip = '127.0.0.1';
-        $key = "feedback_rate_limit:{$ip}";
+        $key = $this->keyFor($ip);
 
         $rateLimiterMock = $this->createMock(RateLimiter::class);
         $rateLimiterMock->expects($this->once())
@@ -132,6 +146,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
         $controller = new FeedbackController(
             $repositoryMock, 
             $rateLimiterMock, 
+            $this->keyGenerator(), 
             self::MAX_REQUESTS, 
             self::DECAY_SECONDS
         );
@@ -165,6 +180,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
         $controller = new FeedbackController(
             $repositoryMock,
             $rateLimiterMock,
+            $this->keyGenerator(),
             self::MAX_REQUESTS,
             self::DECAY_SECONDS
         );
@@ -188,6 +204,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
         $controller = new FeedbackController(
             $repositoryMock,
             $rateLimiterMock,
+            $this->keyGenerator(),
             self::MAX_REQUESTS,
             self::DECAY_SECONDS
         );

@@ -36,5 +36,6 @@ return [
     "rate_limit" => [
         "max_requests" => (int) ($_ENV['RATE_LIMIT_MAX_REQUESTS'] ?? 10),
         "decay" => (int) ($_ENV['RATE_LIMIT_DECAY'] ?? 600),
+        "salt" => (string) ($_ENV['RATE_LIMIT_SALT'] ?? ''),
     ],
 ];

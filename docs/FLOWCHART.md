@@ -5,7 +5,8 @@
 ```mermaid
 flowchart TD
     A[Client sends JSON message] --> B[POST /api/feedbacks]
-    B --> C{RateLimiter: Redis attempts >= limit?}
+    B --> K[RateLimitKeyGenerator: hashed daily key]
+    K --> C{RateLimiter: Redis attempts >= limit?}
     C -- Yes --> D[HTTP 429 Too Many Requests]
     C -- No --> E{message string, trimmed, 1-1000 chars?}
     E -- No --> F[HTTP 422 Unprocessable Entity]
