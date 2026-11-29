@@ -1,18 +1,16 @@
-## Flujo 1: Recepción de Feedback Anónimo
+> [!IMPORTANT]
+> **Estado (2026-11):** flujos objetivo. El flujo 1 coincide con el contrato de `FeedbackController`, pero `public/index.php` sigue siendo un prototipo y no está cableado a él. Los flujos 2 y 3 (login/panel del Owner) no están implementados.
+
+## Flujo 1: Recepción de Feedback Anónimo (contrato implementado)
 ```mermaid
 flowchart TD
-    A[Usuario visita la página principal] --> B[Escribe el mensaje y presiona Enviar]
-    B --> C[Envía solicitud HTTP POST a /feedback]
-    C --> D{¿Middleware: Rate Limiter Redis permite?}
-    
-    D -- No (Superó el límite de intentos) --> E[Retorna Error HTTP 429: Demasiadas solicitudes]
-    D -- Sí --> F{¿Validación de datos en PHP?}
-    
-    F -- Falló (Mensaje vacío o muy largo) --> G[Retorna Error HTTP 400: Solicitud incorrecta]
-    F -- Exitoso --> H[El Controlador inserta el feedback en PostgreSQL Estado: unread]
-    
-    H --> I[Registra éxito y retorna HTTP 201: Creado]
-
+    A[Cliente envía mensaje JSON] --> B[POST /api/feedbacks]
+    B --> C{¿RateLimiter: intentos en Redis >= límite?}
+    C -- Sí --> D[HTTP 429 Demasiadas solicitudes]
+    C -- No --> E{¿message string, recortado, 1-1000 caracteres?}
+    E -- No --> F[HTTP 422 Entidad no procesable]
+    E -- Sí --> G[Repository::create vía Eloquent]
+    G --> H[HTTP 201 Creado con data]
 ```
 
 ## Flujo 2: Autenticación y Control de Sesión del Administrador

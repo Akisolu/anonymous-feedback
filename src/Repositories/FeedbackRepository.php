@@ -8,6 +8,7 @@ use Akisolu\AnonymousFeedback\Models\Feedback;
 
 class FeedbackRepository implements FeedbackRepositoryInterface
 {
+    /** @return array<string, mixed> */
     public function create(string $message): array
     {
         $feedback = Feedback::create([
@@ -17,6 +18,7 @@ class FeedbackRepository implements FeedbackRepositoryInterface
         return $feedback->toArray();
     }
 
+    /** @return array<string, mixed>|null */
     public function findById(int $id): ?array
     {
         $feedback = Feedback::find($id);

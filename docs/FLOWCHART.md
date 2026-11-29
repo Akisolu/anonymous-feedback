@@ -1,18 +1,16 @@
-## Flow 1: Receiving Anonymous Feedback
+> [!IMPORTANT]
+> **Status (2026-11):** target flows. Flow 1 matches the `FeedbackController` contract, but `public/index.php` is still a prototype and is not wired to it. Flows 2 and 3 (Owner login/dashboard) are not implemented.
+
+## Flow 1: Receiving Anonymous Feedback (implemented contract)
 ```mermaid
 flowchart TD
-    A[User visits the main page] --> B[Types the message and presses Send]
-    B --> C[Sends HTTP POST request to /feedback]
-    C --> D{Middleware: Does the Redis rate limiter allow it?}
-    
-    D -- No (Exceeded attempt limit) --> E[Returns HTTP 429 Error: Too Many Requests]
-    D -- Yes --> F{Data validation in PHP?}
-    
-    F -- Failed (Empty or too long message) --> G[Returns HTTP 400 Error: Bad Request]
-    F -- Successful --> H[Controller inserts the feedback into PostgreSQL State: unread]
-    
-    H --> I[Logs success and returns HTTP 201: Created]
-
+    A[Client sends JSON message] --> B[POST /api/feedbacks]
+    B --> C{RateLimiter: Redis attempts >= limit?}
+    C -- Yes --> D[HTTP 429 Too Many Requests]
+    C -- No --> E{message string, trimmed, 1-1000 chars?}
+    E -- No --> F[HTTP 422 Unprocessable Entity]
+    E -- Yes --> G[Repository::create via Eloquent]
+    G --> H[HTTP 201 Created with data]
 ```
 
 ## Flow 2: Admin Authentication and Session Control

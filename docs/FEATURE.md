@@ -1,5 +1,8 @@
 # Anonymous Feedback App Technical Specifications
 
+> [!IMPORTANT]
+> **Status (2026-11):** this is the target specification, not the current implementation. Implemented: anonymous submission (`POST /api/feedbacks` → `201`/`422`/`429`), Redis rate limiting and the PostgreSQL audit trigger. Not implemented: Owner login, `/admin/dashboard`, status changes, and HTTP route wiring (`public/index.php` is still a prototype).
+
 ## 1. System Overview
 
 The Anonymous Feedback System is a web platform designed for collecting, storing, and managing feedback submitted freely and anonymously by users. The system guarantees the sender's privacy by eliminating authentication mechanisms for message reception, while providing a secure private panel for the administrator (Owner) to view, organize, and manage the feedback flow.

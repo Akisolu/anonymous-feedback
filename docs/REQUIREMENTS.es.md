@@ -1,8 +1,11 @@
 # 📋 Especificación de Requisitos y Diseño de Sistema
 
 **Proyecto:** Anonymous Feedback App  
-**Arquitectura:** PHP Nativo (MVC / Pattern-based) + SQL + PHPUnit  
+**Arquitectura:** PHP 8.4 nativo (Clean Architecture de 3 capas) + PHP-DI + Eloquent/PostgreSQL + Redis + PHPUnit  
 **Enfoque:** Autenticación, Autorización, Seguridad Backend y Pruebas Automatizadas.
+
+> [!IMPORTANT]
+> **Estado (2026-11):** requisitos objetivo, no comportamiento actual. Implementado: RF-01, RF-02 (`state_id=1`/`unread` y `created_at` por defecto en BD), RNF-04, RNF-07 (Redis; hoy la clave es la IP del cliente en texto plano, **no** el hash ciego de RN-02), RN-03. Pendiente: RF-03–RF-07, RNF-01/02/03/05/06, RN-01/02/04. `/admin/dashboard` y `config/routes.php` no existen todavía.
 
 ---
 
