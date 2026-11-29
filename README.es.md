@@ -79,7 +79,7 @@ REDIS_HOST=redis    # "redis" dentro de Docker, "localhost" en instalación loca
 REDIS_PORT=6379
 RATE_LIMIT_MAX_REQUESTS=10
 RATE_LIMIT_DECAY=600
-RATE_LIMIT_SALT=replace-with-a-secret
+RATE_LIMIT_SALT=
 ```
 
 Las antiguas claves `DATABASE_NAME` / `DATABASE_USER` / `DATABASE_PASSWORD` son obsoletas.
