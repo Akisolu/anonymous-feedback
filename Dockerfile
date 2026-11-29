@@ -5,7 +5,7 @@ ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/relea
 
 RUN apk add --no-cache git zip unzip curl
 
-RUN install-php-extensions pdo_pgsql zip redis
+RUN install-php-extensions pdo_pgsql zip redis mbstring dom xml xmlwriter ctype iconv curl
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 

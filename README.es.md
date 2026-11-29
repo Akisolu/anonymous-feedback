@@ -31,9 +31,9 @@ El proyecto permite a cualquier usuario no autenticado enviar feedback de forma 
 
 Con Docker solo se necesitan Docker y Docker Compose. Para una instalación local (sin Docker):
 
-- PHP 8.4 con extensiones: `pdo_pgsql`, `redis`, `mbstring`, `json`, `xml`
+- PHP 8.4 con extensiones: `pdo_pgsql`, `mbstring`, `json`, `xml`
 - Composer `>= 2.0`
-- PostgreSQL 16, Redis Server
+- PostgreSQL 15+ (16 en Docker), Redis Server
 - `php-cli`, `php-xml`, `php-mbstring`, `php-pgsql`, `php-curl`
 - `unzip`, `curl`, `redis-server`
 
@@ -116,7 +116,7 @@ docker compose exec app composer check
 
 4. Usa la API: `GET http://localhost:8000/ping` y `POST http://localhost:8000/api/feedbacks` con `{"message":"..."}` (entrada prototipo). Dentro del contenedor: `docker compose exec db psql -U <DB_USERNAME> -d <DB_DATABASE>`. Un test de integración saltado **no** cuenta como verde: verifica que `db` y `redis` estén *healthy*.
 
-Para reaplicar el esquema manualmente: `docker compose exec app php bin/migrate.php`. `seed.sql` es solo un placeholder; Docker lo monta en la inicialización.
+Para aplicar el esquema manualmente en una base de datos nueva: `docker compose exec app php bin/migrate.php`. `seed.sql` es solo un placeholder; Docker lo monta en la inicialización.
 
 ### Notas específicas de Docker
 

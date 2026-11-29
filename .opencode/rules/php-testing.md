@@ -16,7 +16,7 @@ paths:
 
 ## Organisation and parity
 - `tests/Unit`: one independent mock per case (`createMock`) and `Tests\Support\FakeRedisClient`. No real PostgreSQL or Redis.
-- `tests/Integration`: real PostgreSQL and Redis resolved from `config/container.php`. `IntegrationTestCase::requireService()` turns connection failures into *skips*: a skip is **not** green.
+- `tests/Integration`: real PostgreSQL and Redis resolved from `config/container.php`. `IntegrationTestCase::requireService()` turns PostgreSQL (`PDOException`) failures into *skips*; it does not catch Predis connection failures. A skip is **not** green.
 - Scenario parity for `201`, `422` and `429` between both suites.
 - In integration tests, derive limits from `$_ENV` with the same guard as the controller (`isset`, `!== ''`, `max(1, ...)`). Never hardcode `10`/`600` as expectations.
 

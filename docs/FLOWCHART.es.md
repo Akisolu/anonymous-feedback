@@ -9,8 +9,9 @@ flowchart TD
     C -- Sí --> D[HTTP 429 Demasiadas solicitudes]
     C -- No --> E{¿message string, recortado, 1-1000 caracteres?}
     E -- No --> F[HTTP 422 Entidad no procesable]
-    E -- Sí --> G[Repository::create vía Eloquent]
-    G --> H[HTTP 201 Creado con data]
+    E -- Sí --> G[RateLimiter::hit]
+    G --> H[Repository::create vía Eloquent]
+    H --> I[HTTP 201 Creado con data]
 ```
 
 ## Flujo 2: Autenticación y Control de Sesión del Administrador

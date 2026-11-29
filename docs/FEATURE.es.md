@@ -1,7 +1,7 @@
 # Especificación Técnica de Anonymous Feedback App
 
 > [!IMPORTANT]
-> **Estado (2026-11):** esta es la especificación objetivo, no la implementación actual. Implementado: envío anónimo (`POST /api/feedbacks` → `201`/`422`/`429`), rate limiting en Redis y trigger de auditoría en PostgreSQL. Pendiente: login del Owner, `/admin/dashboard`, cambio de estados y cableado de rutas HTTP (`public/index.php` sigue siendo un prototipo).
+> **Estado (2026-11):** esta es la especificación objetivo, no la implementación actual. Implementado en la capa de dominio: `FeedbackController::store()` gestiona el envío anónimo (`201`/`422`/`429`), el rate limiting en Redis y el trigger de auditoría en PostgreSQL. La ruta viva `POST /api/feedbacks` sigue siendo un prototipo (`201`/`400`/`404`) y no está cableada a ese controlador. Pendiente: login del Owner, `/admin/dashboard` y cambio de estados.
 
 ## 1. Descripción General del Sistema
 

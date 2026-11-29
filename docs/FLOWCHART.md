@@ -9,8 +9,9 @@ flowchart TD
     C -- Yes --> D[HTTP 429 Too Many Requests]
     C -- No --> E{message string, trimmed, 1-1000 chars?}
     E -- No --> F[HTTP 422 Unprocessable Entity]
-    E -- Yes --> G[Repository::create via Eloquent]
-    G --> H[HTTP 201 Created with data]
+    E -- Yes --> G[RateLimiter::hit]
+    G --> H[Repository::create via Eloquent]
+    H --> I[HTTP 201 Created with data]
 ```
 
 ## Flow 2: Admin Authentication and Session Control

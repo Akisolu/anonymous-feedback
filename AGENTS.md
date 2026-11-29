@@ -20,7 +20,11 @@ Intended flow: `HTTP Request → Controller → Service (RateLimiter) + Feedback
 - **`bin/migrate.php` / `schema.sql` / `seed.sql`** — PostgreSQL schema with audit trigger; `seed.sql` is only a placeholder mounted by Docker at initialization.
 
 ## Environment and commands (Docker)
+Copy `.env.example` to `.env` and fill in the values **before** starting Docker: Compose reads `env_file: .env` and interpolates the `DB_*` / `REDIS_*` variables. Use the keys from `.env.example` and `config/config.php` (inside Docker, `DB_HOST=db` and `REDIS_HOST=redis`). `vendor/` is in `.gitignore`.
+
 ```bash
+cp .env.example .env
+# edit .env, then:
 docker compose up -d --build
 docker compose exec app composer install
 # One-time only: require-dev currently declares only phpunit
@@ -32,7 +36,6 @@ docker compose exec app composer test -- --testsuite Unit
 docker compose exec app composer test -- --filter test_blocks_requests_exceeding_limit
 docker compose exec app php bin/migrate.php
 ```
-Copy `.env.example` to `.env`. Use the `DB_*` / `REDIS_*` / `RATE_LIMIT_*` keys from `.env.example` and `config/config.php` (inside Docker, `DB_HOST=db` and `REDIS_HOST=redis`). `vendor/` is in `.gitignore`.
 
 ## Expected workflow (TDD)
 1. Read `RULES.md` and `MEMORY.md` before touching anything.

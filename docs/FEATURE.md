@@ -1,7 +1,7 @@
 # Anonymous Feedback App Technical Specifications
 
 > [!IMPORTANT]
-> **Status (2026-11):** this is the target specification, not the current implementation. Implemented: anonymous submission (`POST /api/feedbacks` → `201`/`422`/`429`), Redis rate limiting and the PostgreSQL audit trigger. Not implemented: Owner login, `/admin/dashboard`, status changes, and HTTP route wiring (`public/index.php` is still a prototype).
+> **Status (2026-11):** this is the target specification, not the current implementation. Implemented in the domain layer: `FeedbackController::store()` handles anonymous submission (`201`/`422`/`429`), Redis rate limiting and the PostgreSQL audit trigger. The live `POST /api/feedbacks` route is still a prototype (`201`/`400`/`404`) and is not wired to that controller. Not implemented: Owner login, `/admin/dashboard` and status changes.
 
 ## 1. System Overview
 

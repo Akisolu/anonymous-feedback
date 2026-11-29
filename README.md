@@ -31,9 +31,9 @@ The project allows any unauthenticated user to submit feedback anonymously via `
 
 With Docker, only Docker and Docker Compose are required. For a local (non-Docker) install:
 
-- PHP 8.4 with extensions: `pdo_pgsql`, `redis`, `mbstring`, `json`, `xml`
+- PHP 8.4 with extensions: `pdo_pgsql`, `mbstring`, `json`, `xml`
 - Composer `>= 2.0`
-- PostgreSQL 16, Redis Server
+- PostgreSQL 15+ (16 in Docker), Redis Server
 - `php-cli`, `php-xml`, `php-mbstring`, `php-pgsql`, `php-curl`
 - `unzip`, `curl`, `redis-server`
 
@@ -103,7 +103,7 @@ docker compose exec app composer check
 
 4. Use the API: `GET http://localhost:8000/ping` and `POST http://localhost:8000/api/feedbacks` with `{"message":"..."}` (prototype entrypoint). Inside the DB container: `docker compose exec db psql -U <DB_USERNAME> -d <DB_DATABASE>`. A skipped integration test does **not** count as green: check that `db` and `redis` are healthy.
 
-To reapply the schema manually: `docker compose exec app php bin/migrate.php`. `seed.sql` is only a placeholder; Docker mounts it at initialization.
+To apply the schema manually on a fresh database: `docker compose exec app php bin/migrate.php`. `seed.sql` is only a placeholder; Docker mounts it at initialization.
 
 ## 🧪 Installation locally (without Docker)
 
