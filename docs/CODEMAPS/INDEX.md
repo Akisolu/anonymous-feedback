@@ -14,12 +14,13 @@ HTTP client
    +-- today --> public/index.php -- if GET /ping | POST /api/feedbacks --> PDO --> PostgreSQL
    |
    +-- target --> FeedbackController::store(Request)
-                    +-- RateLimiter --> Predis\Client --> Redis (INCR / EXPIRE)
+                    +-- RateLimitKeyGenerator --> RATE_LIMIT_SALT + UTC day
+                     +-- RateLimiter --> Predis\Client --> Redis (INCR / EXPIRE)
                     +-- FeedbackRepositoryInterface
                           --> FeedbackRepository --> Feedback (Eloquent) --> PostgreSQL
 ```
 
-`config/container.php` is the only place production dependencies are resolved: `config`, `PDO`, `Capsule`, `Predis\Client`, `RateLimiter`, `FeedbackRepositoryInterface`, `FeedbackController`. `Capsule::setAsGlobal()/bootEloquent()` lives only in the repository factory.
+`config/container.php` is the only place production dependencies are resolved: `config`, `PDO`, `Capsule`, `Predis\Client`, `RateLimiter`, `RateLimitKeyGenerator`, `FeedbackRepositoryInterface`, `FeedbackController`. `Capsule::setAsGlobal()/bootEloquent()` lives only in the repository factory.
 
 ## Key Modules
 
