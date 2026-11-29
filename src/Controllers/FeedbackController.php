@@ -6,6 +6,7 @@ namespace Akisolu\AnonymousFeedback\Controllers;
 
 use Akisolu\AnonymousFeedback\Repositories\FeedbackRepositoryInterface;
 use Akisolu\AnonymousFeedback\Services\RateLimiter;
+use Akisolu\AnonymousFeedback\Services\RateLimitKeyGenerator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,7 @@ class FeedbackController
     public function __construct(
         private readonly FeedbackRepositoryInterface $feedbackRepository,
         private readonly RateLimiter $rateLimiter,
+        private readonly RateLimitKeyGenerator $keyGenerator,
         ?int $maxAttempts = null,
         ?int $decaySeconds = null
     ) {
@@ -40,7 +42,7 @@ class FeedbackController
     public function store(Request $request): JsonResponse
     {
         $clientIp = $request->getClientIp() ?? '127.0.0.1';
-        $rateLimitKey = "feedback_rate_limit:{$clientIp}";
+        $rateLimitKey = $this->keyGenerator->generate($clientIp);
 
         if ($this->rateLimiter->tooManyAttempts($rateLimitKey, $this->maxAttempts)) {
             return new JsonResponse([

@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use Akisolu\AnonymousFeedback\Controllers\FeedbackController;
 use Akisolu\AnonymousFeedback\Services\RateLimiter;
+use Akisolu\AnonymousFeedback\Services\RateLimitKeyGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,6 +16,7 @@ class FeedbackControllerTest extends TestCase
 {
     private ContainerInterface $container;
     private RateLimiter $rateLimiter;
+    private RateLimitKeyGenerator $keyGenerator;
 
     protected function setUp(): void
     {
@@ -23,12 +25,13 @@ class FeedbackControllerTest extends TestCase
         /** @var ContainerInterface $container */
         $this->container = require __DIR__ . '/../../config/container.php';
         $this->rateLimiter = $this->container->get(RateLimiter::class);
+        $this->keyGenerator = $this->container->get(RateLimitKeyGenerator::class);
     }
 
     public function testStoreCreatesFeedbackAndReturns201Created(): void
     {
         $ip = '10.0.0.1';
-        $this->rateLimiter->resetAttempts("feedback_rate_limit:{$ip}");
+        $this->rateLimiter->resetAttempts($this->keyGenerator->generate($ip));
 
         /** @var FeedbackController $controller */
         $controller = $this->container->get(FeedbackController::class);
@@ -55,7 +58,7 @@ class FeedbackControllerTest extends TestCase
    public function testStoreReturns429WhenRateLimitIsExceeded(): void
 {
     $ip = '10.0.0.2';
-    $key = "feedback_rate_limit:{$ip}";
+    $key = $this->keyGenerator->generate($ip);
     $this->rateLimiter->resetAttempts($key);
 
     $maxRequests = (isset($_ENV['RATE_LIMIT_MAX_REQUESTS']) && $_ENV['RATE_LIMIT_MAX_REQUESTS'] !== '')
@@ -109,5 +112,35 @@ class FeedbackControllerTest extends TestCase
         $response = $controller->store($request);
 
         $this->assertEquals(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+    }
+
+    public function testStoreSavesHashedRateLimitKey(): void
+    {
+        $ip = '10.0.0.3';
+        $key = $this->keyGenerator->generate($ip);
+        $rawKey = "feedback_rate_limit:{$ip}";
+
+        $this->rateLimiter->resetAttempts($key);
+        $this->rateLimiter->resetAttempts($rawKey);
+
+        /** @var FeedbackController $controller */
+        $controller = $this->container->get(FeedbackController::class);
+
+        $payload = json_encode(['message' => 'Hashed key verification.']);
+        $request = Request::create(
+            '/api/feedbacks',
+            'POST',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => $ip],
+            $payload
+        );
+
+        $response = $controller->store($request);
+
+        $this->assertEquals(Response::HTTP_CREATED, $response->getStatusCode());
+        $this->assertSame(1, $this->rateLimiter->attempts($key));
+        $this->assertSame(0, $this->rateLimiter->attempts($rawKey));
     }
 }

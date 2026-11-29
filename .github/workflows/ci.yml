@@ -82,6 +82,7 @@ jobs:
           REDIS_PORT=6379
           RATE_LIMIT_MAX_REQUESTS=10
           RATE_LIMIT_DECAY=600
+          RATE_LIMIT_SALT=ci-test-salt
           EOF
 
       - name: Grant Schema Permissions on PostgreSQL 15
