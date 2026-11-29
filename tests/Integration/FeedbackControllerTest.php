@@ -33,7 +33,7 @@ class FeedbackControllerTest extends TestCase
         /** @var FeedbackController $controller */
         $controller = $this->container->get(FeedbackController::class);
 
-        $payload = json_encode(['message' => 'Feedback de prueba integración.']);
+        $payload = json_encode(['message' => 'Integration test feedback.']);
         $request = Request::create(
             '/api/feedbacks',
             'POST',
@@ -49,7 +49,7 @@ class FeedbackControllerTest extends TestCase
         $this->assertEquals(Response::HTTP_CREATED, $response->getStatusCode());
         $data = json_decode((string) $response->getContent(), true);
         $this->assertEquals('success', $data['status']);
-        $this->assertEquals('Feedback de prueba integración.', $data['data']['message']);
+        $this->assertEquals('Integration test feedback.', $data['data']['message']);
     }
 
    public function testStoreReturns429WhenRateLimitIsExceeded(): void
@@ -69,7 +69,7 @@ class FeedbackControllerTest extends TestCase
     /** @var FeedbackController $controller */
     $controller = $this->container->get(FeedbackController::class);
 
-    $payload = json_encode(['message' => 'Debería rebotar por rate limit.']);
+    $payload = json_encode(['message' => 'Should be rejected by rate limit.']);
     $request = Request::create(
         '/api/feedbacks',
         'POST',

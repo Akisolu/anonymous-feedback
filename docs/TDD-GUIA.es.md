@@ -2,6 +2,9 @@
 
 Esta guía está pensada para que puedas trabajar por tu cuenta, siguiendo un flujo claro de pruebas primero (TDD), usando el contenedor de dependencias que ya está configurado en `config/` y respetando la estructura del proyecto.
 
+> [!IMPORTANT]
+> **Convención actualizada (2026-11):** todos los comandos se ejecutan en Docker (`docker compose exec app ...`); no se asume PHP ni Composer en el host. Los fragmentos de código son ilustrativos: la fuente de verdad es `config/container.php`. DoD: `docker compose exec app composer check` (Pint `--test` → PHPStan → PHPUnit) sin tests saltados. Las reglas duras están en `RULES.md`.
+
 ## 1) ¿Qué es lo que ya está preparado?
 
 Este proyecto ya tiene:
@@ -77,6 +80,8 @@ Tiene este esquema básico:
 ```php
 <?php
 
+declare(strict_types=1);
+
 use DI\ContainerBuilder;
 use Psr\Container\ContainerInterface;
 use Illuminate\Database\Capsule\Manager as Capsule;
@@ -97,7 +102,6 @@ $builder->addDefinitions([
         return new PDO($dsn, $db['username'], $db['password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
         ]);
     },
 
@@ -112,6 +116,9 @@ $builder->addDefinitions([
 
 return $builder->build();
 ```
+
+> [!NOTE]
+> Fragmento simplificado: el `config/container.php` real también registra `Capsule` (bootstrap global de Eloquent), `FeedbackRepositoryInterface` (que depende de `Capsule`) y `FeedbackController`. Copia siempre de ahí; no recrees el contenedor en código de producción.
 
 Esto significa que:
 
@@ -143,6 +150,9 @@ $builder->addDefinitions([
 Esto le dice a PHP-DI:
 
 > “Cuando pidas `FeedbackRepositoryInterface`, crea la clase concreta `FeedbackRepository`”.
+
+> [!NOTE]
+> En producción ese mapeo ya existe en `config/container.php` (fábrica de `FeedbackRepositoryInterface`). Este ejemplo solo ilustra el mecanismo: no construyas un `ContainerBuilder` nuevo en la aplicación.
 
 ### Regla práctica
 
@@ -247,13 +257,13 @@ final class MiServicioTest extends TestCase
 ### Paso 4: ejecuta solo ese test
 
 ```bash
-./vendor/bin/phpunit tests/Unit/MiServicioTest.php
+docker compose exec app composer test -- tests/Unit/MiServicioTest.php
 ```
 
 O con filtro:
 
 ```bash
-./vendor/bin/phpunit --filter test_algo_debe_ocurrir
+docker compose exec app composer test -- --filter test_algo_debe_ocurrir
 ```
 
 ### Paso 5: si falla, implementa el código mínimo
@@ -263,7 +273,7 @@ Después de ver la falla real, corrige solo lo necesario.
 ### Paso 6: ejecuta otra vez
 
 ```bash
-./vendor/bin/phpunit tests/Unit/MiServicioTest.php
+docker compose exec app composer test -- tests/Unit/MiServicioTest.php
 ```
 
 ---
@@ -314,6 +324,9 @@ final class RateLimiterTest extends TestCase
     }
 }
 ```
+
+> [!NOTE]
+> El `RateLimiterTest` real es unitario y usa `Tests\Support\FakeRedisClient`; la resolución desde el contenedor vive en `tests/Integration/DatabaseConnectionTest.php::testRateLimiterCanBeResolvedFromContainer` y requiere Redis activo.
 
 ### Test para repositorio con interface
 
@@ -402,25 +415,25 @@ $this->assertEquals(10, $valor);
 Ejecuta todos los tests:
 
 ```bash
-./vendor/bin/phpunit
+docker compose exec app composer test --
 ```
 
 Ejecuta una carpeta concreta:
 
 ```bash
-./vendor/bin/phpunit tests/Unit
+docker compose exec app composer test -- tests/Unit
 ```
 
 Ejecuta un archivo concreto:
 
 ```bash
-./vendor/bin/phpunit tests/Integration/DatabaseConnectionTest.php
+docker compose exec app composer test -- tests/Integration/DatabaseConnectionTest.php
 ```
 
 Ejecuta por nombre de método:
 
 ```bash
-./vendor/bin/phpunit --filter test_can_save_feedback
+docker compose exec app composer test -- --filter test_can_save_feedback
 ```
 
 ---

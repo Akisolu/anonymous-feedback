@@ -18,7 +18,7 @@ class FakeRedisClient extends Client
     {
     }
 
-    public function incr($key): int
+    public function incr(string $key): int
     {
         $key = (string) $key;
         $this->pruneExpiredKeys();
@@ -27,7 +27,7 @@ class FakeRedisClient extends Client
         return (int) $this->store[$key];
     }
 
-    public function get($key)
+    public function get(string $key): ?string
     {
         $key = (string) $key;
         $this->pruneExpiredKeys();
@@ -39,7 +39,7 @@ class FakeRedisClient extends Client
         return (string) $this->store[$key];
     }
 
-    public function expire($key, $seconds): int
+    public function expire(string $key, int $seconds): int
     {
         $key = (string) $key;
         $this->pruneExpiredKeys();
@@ -53,7 +53,8 @@ class FakeRedisClient extends Client
         return 1;
     }
 
-    public function del(...$keys): int
+    /** @param string|array<int, string> ...$keys */
+    public function del(string|array ...$keys): int
     {
         $items = [];
         foreach ($keys as $key) {

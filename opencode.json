@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md",
+    "RULES.md",
+    "MEMORY.md",
+    "EGC_TOOLS.md",
+    ".opencode/rules/*.md"
+  ],
+  "permission": {
+    "bash": {
+      "docker compose exec app composer *": "allow",
+      "docker compose exec app vendor/bin/*": "allow",
+      "git status": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git push --force*": "deny",
+      "rm -rf *": "deny"
+    }
+  },
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp@latest"],
+      "enabled": true
+    },
+    "sequential-thinking": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "enabled": true
+    }
+  }
+}

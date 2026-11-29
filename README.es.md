@@ -1,81 +1,88 @@
 # Sistema de Feedback Anónimo
 
-Plataforma web para enviar, almacenar y gestionar comentarios anónimos. Está construida con **PHP nativo** en una estructura modular, usa **PostgreSQL** para persistencia y auditoría, y usa **Redis** para aplicar límites de frecuencia de envío sin comprometer el anonimato.
+API para enviar y almacenar comentarios anónimos. Está construida con **PHP nativo** en una estructura por capas, usa **PostgreSQL** para persistencia y auditoría, y usa **Redis** para aplicar límites de frecuencia de envío. El panel de gestión está aún en fase de diseño (ver `docs/`).
 
 ## 🚀 Descripción
 
-El proyecto permite a cualquier usuario no autenticado enviar feedback de forma anónima. El administrador (`Owner`) accede a un panel seguro para revisar mensajes, cambiar estados y administrar registros. El sistema no almacena direcciones IP en texto plano y usa Redis para aplicar un límite temporal de envíos.
+El proyecto permite a cualquier usuario no autenticado enviar feedback de forma anónima mediante `POST /api/feedbacks`. Están implementados la validación, la persistencia en PostgreSQL con trigger de auditoría y el límite de frecuencia en Redis. El panel del administrador (`Owner`) descrito en `docs/` es un **diseño objetivo, aún no implementado**.
 
 > [!NOTE]
 > 🚧 **Trabajo en progreso**  
-> Este proyecto se encuentra en una fase activa de desarrollo y refactorización. La arquitectura base, los esquemas de PostgreSQL/Redis y los diagramas de flujo ya están estructurados, pero el código fuente completo sigue recibiendo actualizaciones periódicas.
+> La capa de dominio (controller, service, repositorio, modelo Eloquent), el contenedor PHP-DI y las herramientas de calidad ya están listas. La capa HTTP sigue siendo un prototipo: `public/index.php` usa `if` e inserción PDO directa y **no** está cableado a `FeedbackController`. `FastRoute` está instalado pero sin usar; `config/routes.php` no existe.
 
 ## 🧩 Tecnologías utilizadas
 
-- PHP 8.4.1+
-- PostgreSQL 15+
-- Redis 6+
-- Composer
-- PHPUnit
-- FastRoute
-- PHP-DI
-- Symfony HttpFoundation
+- PHP 8.4 (imagen Docker `php:8.4-cli-alpine`)
+- PostgreSQL 16 (`postgres:16-alpine` en Docker Compose)
+- Redis (`redis:alpine` en Docker Compose)
+- Composer, PHPUnit 13
+- PHP-DI, Symfony HttpFoundation, Eloquent (`illuminate/database`), Predis, `vlucas/phpdotenv`
+- FastRoute — instalado pero **sin cablear**
 
 ## 🧾 Detalles del comportamiento
 
 - Los envíos de feedback son anónimos y no requieren autenticación.
-- El administrador puede acceder a la interfaz protegida para leer y gestionar mensajes.
-- Los cambios de estado se auditan en `feedback_records` mediante un trigger de PostgreSQL.
-- Redis aplica un límite de tasa a los envíos (máximo 10 mensajes cada 10 minutos por identificador anónimo).
+- `FeedbackController::store()` responde `422` si `message` falta, está vacío o supera 1000 caracteres; `429` si se supera el límite; `201` si se crea.
+- Los cambios de estado se auditan en `feedback_records` mediante el trigger `feedback_state_change()` (trigger presente; flujo de administración pendiente).
+- Redis aplica un límite configurable por IP de cliente con claves `feedback_rate_limit:<ip>` (por defecto 10 peticiones / 600 s). La IP solo vive en la clave temporal de Redis; **no** se persiste en PostgreSQL.
+- El hash ciego `SHA-256(IP + sal_diaria)` de `docs/REQUIREMENTS.md` es una regla objetivo, no el comportamiento actual.
 
 ## 🛠 Requisitos previos
 
-Asegúrate de tener instaladas las siguientes dependencias del sistema y de PHP:
+Con Docker solo se necesitan Docker y Docker Compose. Para una instalación local (sin Docker):
 
-- PHP `>= 8.4.1` con extensiones: `pdo_pgsql`, `redis`, `mbstring`, `json`, `xml`
+- PHP 8.4 con extensiones: `pdo_pgsql`, `mbstring`, `json`, `xml`
 - Composer `>= 2.0`
-- PostgreSQL `>= 15`
-- Redis Server `>= 6.0`
+- PostgreSQL 15+ (16 en Docker), Redis Server
 - `php-cli`, `php-xml`, `php-mbstring`, `php-pgsql`, `php-curl`
-- `unzip`, `curl`, `postgresql-contrib`, `redis-server`
+- `unzip`, `curl`, `redis-server`
 
 ## 📦 Dependencias del proyecto
 
-Este proyecto usa dependencias de PHP instaladas con Composer para soportar la arquitectura y las pruebas:
-
-- `FastRoute` — enrutamiento de peticiones HTTP y manejo de rutas.
-- `PHP-DI` — inyección de dependencias para desacoplar controladores, repositorios y servicios.
-- `Symfony HttpFoundation` — capa de abstracción para peticiones y respuestas HTTP.
-- `PHPUnit` — framework de pruebas para validar el comportamiento del backend.
+- `PHP-DI` — resolución de dependencias de producción en `config/container.php`.
+- `Symfony HttpFoundation` — `Request` / `JsonResponse` en `FeedbackController`.
+- `illuminate/database` (Eloquent), `predis/predis`, `vlucas/phpdotenv` — persistencia, Redis y carga de entorno.
+- `nikic/fast-route` — instalado pero sin usar (ver ADR-4 en `MEMORY.md`).
+- `phpunit/phpunit` — hoy es la única dependencia de `require-dev`; Pint y PHPStan están configurados pero hay que instalarlos explícitamente.
 
 ## 🧭 Qué hace cada tecnología en este proyecto
 
-- **PHP**: lenguaje del lado del servidor que procesa solicitudes entrantes, valida formularios, ejecuta la lógica de negocio y genera respuestas HTTP.
-- **PostgreSQL**: almacena la información persistente del sistema: usuarios, feedbacks, estados y registros de auditoría. El trigger `feedback_state_change()` mantiene el historial de cambios de estado en `feedback_records`.
-- **Redis**: servicio en memoria que controla la frecuencia de envíos anónimos con limitación de tasa, sin persistir direcciones IP ni datos sensibles del remitente.
+- **PHP**: valida el payload JSON y devuelve respuestas JSON con Symfony HttpFoundation.
+- **PostgreSQL**: almacena usuarios, estados, feedbacks y auditoría; `feedback_state_change()` escribe en `feedback_records` cuando cambia `state_id`.
+- **Redis**: contador temporal con TTL (`INCR`/`EXPIRE`) para el rate limiting; solo la clave transitoria contiene la IP del cliente.
 
-## 📁 Estructura de carpetas (placeholder)
+## 📁 Estructura del proyecto
 
-- `docs/` – documentación del proyecto.
-- `scripts/` – scripts para gestionar PostgreSQL, Redis y la configuración inicial.
-- `src/` – TBD
-- `schema.sql` – definiciones de tablas, relaciones y trigger de auditoría.
-- `seed.sql` – datos iniciales de la base de datos.
-- `.env.example` – plantilla de variables de entorno.
-- `composer.json` - archivo de configuración donde se definen las dependencias y versiones del proyecto.
-- `composer.lock` - se encarga de "congelar" y registrar las versiones exactas de las dependencias.
+- `src/Controllers/` — `FeedbackController` (transporte: rate limit, validación, respuestas JSON).
+- `src/Services/` — `RateLimiter` (`INCR`/`EXPIRE` sobre Redis).
+- `src/Repositories/` — `FeedbackRepositoryInterface` + `FeedbackRepository` (Eloquent).
+- `src/Models/` — `Feedback` (`feedbacks`, PK `feedback_id`, sin timestamps).
+- `config/` — `config.php` (Dotenv) y `container.php` (PHP-DI); `config/routes.php` no existe.
+- `public/index.php` — prototipo con `if` (`GET /ping`, `POST /api/feedbacks`) e inserción PDO directa; no cableado al controller.
+- `bin/migrate.php` + `schema.sql` — replay del esquema en transacción; `seed.sql` es solo un placeholder.
+- `tests/Unit/`, `tests/Integration/`, `tests/Support/` — suites PHPUnit y `FakeRedisClient` en memoria.
+- `docs/` — especificaciones; `docs/CODEMAPS/INDEX.md` — mapa de código.
+- `scripts/` — scripts locales para PostgreSQL y Redis.
+- `.env.example`, `composer.json`, `composer.lock` — plantilla de entorno y dependencias fijadas.
 
 ## ⚙️ Configuración del entorno
 
-Copia `.env.example` a `.env` y completa los valores para tu entorno:
+Copia `.env.example` a `.env` (Docker Compose requiere este archivo). Las claves reales son `APP_*`, `DB_*`, `REDIS_*` y `RATE_LIMIT_*`, leídas por `config/config.php`:
 
 ```env
-DATABASE_NAME=
-DATABASE_USER=
-DATABASE_PASSWORD=
-DATABASE_PORT=
-REDIS_PORT=
+DB_DRIVER=pgsql
+DB_HOST=db          # "db" dentro de Docker, "localhost" en instalación local
+DB_PORT=5432
+DB_DATABASE=feedback
+DB_USERNAME=...
+DB_PASSWORD=...
+REDIS_HOST=redis    # "redis" dentro de Docker, "localhost" en instalación local
+REDIS_PORT=6379
+RATE_LIMIT_MAX_REQUESTS=10
+RATE_LIMIT_DECAY=600
 ```
+
+Las antiguas claves `DATABASE_NAME` / `DATABASE_USER` / `DATABASE_PASSWORD` son obsoletas.
 
 ## 🚀 Inicio rápido: elige tu tipo de instalación
 
@@ -91,38 +98,31 @@ Hay dos formas soportadas de ejecutar este proyecto. Elige solo una según cómo
 
 Usa esta opción si quieres una configuración rápida y no quieres preparar PostgreSQL y Redis manualmente.
 
-1. Instala Composer:
+1. Instala Docker y Docker Compose (Composer corre dentro del contenedor `app`).
+
+2. Construye y levanta los contenedores:
 
 ```bash
-curl -sS https://getcomposer.org/installer | php
-sudo mv composer.phar /usr/local/bin/composer
+docker compose up -d --build
+docker compose exec app composer install
 ```
 
-2. Instala Docker y Docker Compose.
-
-> [!NOTE]
-> 🚧 **Instalación con Docker**  
-> Los pasos exactos dependen del sistema operativo. Sigue la documentación oficial de Docker para tu SO antes de continuar.
-
-3. Construye y levanta los contenedores:
+3. Quality gate (DoD): Pint (`--test`), PHPStan y PHPUnit. Pint y PHPStan están configurados pero no declarados en `require-dev`, así que instálalos una vez:
 
 ```bash
-docker-compose up --build -d
+docker compose exec app composer require --dev laravel/pint phpstan/phpstan
+docker compose exec app composer check
 ```
 
-4. Accede a la aplicación:
+4. Usa la API: `GET http://localhost:8000/ping` y `POST http://localhost:8000/api/feedbacks` con `{"message":"..."}` (entrada prototipo). Dentro del contenedor: `docker compose exec db psql -U <DB_USERNAME> -d <DB_DATABASE>`. Un test de integración saltado **no** cuenta como verde: verifica que `db` y `redis` estén *healthy*.
 
-- Aplicación web: `http://localhost:8000`
-- PostgreSQL dentro de Docker: `docker compose exec db psql -U feedback_user -d feedback`
-
-5. Si los contenedores ya están en ejecución, normalmente no necesitas ejecutar los scripts locales que aparecen más abajo.
+Docker aplica `schema.sql` y `seed.sql` automáticamente al crear el volumen; no ejecutes `bin/migrate.php` contra el servicio `db` ya inicializado porque el script no es idempotente. Para una base externa realmente vacía: `docker compose exec app php bin/migrate.php`. `seed.sql` es solo un placeholder; Docker lo monta en la inicialización.
 
 ### Notas específicas de Docker
 
-- PostgreSQL es gestionado por el contenedor de Docker.
-- Redis es gestionado por el contenedor de Docker.
+- PostgreSQL y Redis son gestionados por sus contenedores; los scripts de `scripts/` son solo para instalación local.
 - El proyecto debe configurarse con los puertos expuestos por Docker, no con una instalación local del equipo.
-- Mantén los valores de `.env` alineados con la configuración del contenedor.
+- Mantén los valores de `.env` alineados con la configuración del contenedor (`DB_HOST=db`, `REDIS_HOST=redis`).
 
 ## 🧪 Opción B: Instalación local (sin Docker)
 

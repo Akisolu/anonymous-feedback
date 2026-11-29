@@ -18,44 +18,45 @@ class FeedbackControllerTest extends TestCase
 
 public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
 {
-    $repositoryMock = $this->createMock(FeedbackRepositoryInterface::class);
-
     $_ENV['RATE_LIMIT_MAX_REQUESTS'] = '';
     $_ENV['RATE_LIMIT_DECAY'] = '';
 
+    $repositoryMock1 = $this->createMock(FeedbackRepositoryInterface::class);
     $limiterCase1 = $this->createMock(RateLimiter::class);
     $limiterCase1->expects($this->once())
         ->method('tooManyAttempts')
         ->with('feedback_rate_limit:127.0.0.1', 10)
         ->willReturn(false);
 
-    $controller1 = new FeedbackController($repositoryMock, $limiterCase1);
+    $controller1 = new FeedbackController($repositoryMock1, $limiterCase1);
     $request1 = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['message' => 'Test']));
     $controller1->store($request1);
 
 
     unset($_ENV['RATE_LIMIT_MAX_REQUESTS'], $_ENV['RATE_LIMIT_DECAY']);
 
+    $repositoryMock2 = $this->createMock(FeedbackRepositoryInterface::class);
     $limiterCase2 = $this->createMock(RateLimiter::class);
     $limiterCase2->expects($this->once())
         ->method('tooManyAttempts')
         ->with('feedback_rate_limit:127.0.0.1', 10)
         ->willReturn(false);
 
-    $controller2 = new FeedbackController($repositoryMock, $limiterCase2);
+    $controller2 = new FeedbackController($repositoryMock2, $limiterCase2);
     $request2 = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['message' => 'Test']));
     $controller2->store($request2);
 
     $_ENV['RATE_LIMIT_MAX_REQUESTS'] = '15';
     $_ENV['RATE_LIMIT_DECAY'] = '300';
 
+    $repositoryMock3 = $this->createMock(FeedbackRepositoryInterface::class);
     $limiterCase3 = $this->createMock(RateLimiter::class);
     $limiterCase3->expects($this->once())
         ->method('tooManyAttempts')
         ->with('feedback_rate_limit:127.0.0.1', 15)
         ->willReturn(false);
 
-    $controller3 = new FeedbackController($repositoryMock, $limiterCase3);
+    $controller3 = new FeedbackController($repositoryMock3, $limiterCase3);
     $request3 = Request::create('/api/feedbacks', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['message' => 'Test']));
     $controller3->store($request3);
 }
@@ -78,10 +79,10 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
         $repositoryMock = $this->createMock(FeedbackRepositoryInterface::class);
         $repositoryMock->expects($this->once())
             ->method('create')
-            ->with('Mensaje simulado por mock unitario')
+            ->with('Message mocked in unit test')
             ->willReturn([
                 'feedback_id' => 99,
-                'message'     => 'Mensaje simulado por mock unitario',
+                'message'     => 'Message mocked in unit test',
                 'state_id'    => 1,
                 'created_at'  => '2026-09-22 20:00:00',
             ]);
@@ -93,7 +94,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
             self::DECAY_SECONDS
         );
 
-        $payload = json_encode(['message' => 'Mensaje simulado por mock unitario']);
+        $payload = json_encode(['message' => 'Message mocked in unit test']);
         $request = Request::create(
             '/api/feedbacks',
             'POST',
@@ -135,7 +136,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
             self::DECAY_SECONDS
         );
 
-        $payload = json_encode(['message' => 'Intento bloqueado']);
+        $payload = json_encode(['message' => 'Blocked attempt']);
         $request = Request::create(
             '/api/feedbacks',
             'POST',

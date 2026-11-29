@@ -1,5 +1,8 @@
 # Especificación Técnica de Anonymous Feedback App
 
+> [!IMPORTANT]
+> **Estado (2026-11):** esta es la especificación objetivo, no la implementación actual. Implementado en la capa de dominio: `FeedbackController::store()` gestiona el envío anónimo (`201`/`422`/`429`) y el rate limiting en Redis; el trigger de auditoría de PostgreSQL está implementado en el esquema de la base de datos y se ejecuta al cambiar el estado. La ruta viva `POST /api/feedbacks` sigue siendo un prototipo (`201`/`400`/`404`) y no está cableada a ese controlador. Pendiente: login del Owner, `/admin/dashboard` y cambio de estados.
+
 ## 1. Descripción General del Sistema
 
 El Sistema de Feedback Anónimo es una plataforma web concebida para la recolección, almacenamiento y gestión de comentarios enviados de forma libre e idénticamente anónima por los usuarios. El sistema garantiza la privacidad del emisor al prescindir de mecanismos de autenticación en la recepción de mensajes, al tiempo que provee un panel privado protegido para que el administrador (Owner) pueda visualizar, organizar y administrar el flujo de retroalimentación recibido.

@@ -1,8 +1,11 @@
 # 📋 System Requirements and Design Specification
 
 **Project:** Anonymous Feedback App  
-**Architecture:** Native PHP (MVC / Pattern-based) + SQL + PHPUnit  
+**Architecture:** Native PHP 8.4 (3-layer Clean Architecture) + PHP-DI + Eloquent/PostgreSQL + Redis + PHPUnit  
 **Focus:** Authentication, Authorization, Backend Security, and Automated Testing.
+
+> [!IMPORTANT]
+> **Status (2026-11):** target requirements, not current behavior. Implemented in the domain layer: RF-01, RF-02 (DB default `state_id=1`/`unread` + `created_at`), RNF-04, RNF-07 (Redis; today the key is the raw client IP, **not** the blind hash in BN-02), BN-03. The live `POST /api/feedbacks` prototype in `public/index.php` is not wired to `FeedbackController`, so it currently does not enforce RNF-07 or BN-03. Planned: RF-03–RF-07, RNF-01/02/03/05/06, BN-01/02/04. `/admin/dashboard` and `config/routes.php` do not exist yet.
 
 ---
 
@@ -12,11 +15,11 @@ To provide a one-way, anonymous communication channel where any web user can sub
 
 ---
 
-## 🛠️ Functional Requirements (FR)
+## 🛠️ Functional Requirements (RF)
 
 | ID | Description | Acceptance Criteria |
 :--- |:--- |:--- |
-**FR-01** | **Anonymous Feedback Submission** | Any unauthenticated visitor can submit a message through the public form. |
+**RF-01** | **Anonymous Feedback Submission** | Any unauthenticated visitor can submit a message through the public form. |
 **RF-02** | **Feedback Persistence** | The system saves the message in the database with an initial status of `unread` and a timestamp (`created_at`). |
 **RF-03** | **Administrator Authentication** | The *Owner* user logs in using credentials (username/email and password). |
 **RF-04** | **Protected Administration Panel** | Only the logged-in user can access the `/admin/dashboard` view. |

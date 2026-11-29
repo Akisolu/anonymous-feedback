@@ -29,5 +29,16 @@
         "illuminate/database": "^10.0",
         "predis/predis": "^2.2",
         "vlucas/phpdotenv": "^5.5"
+    },
+    "scripts": {
+        "lint": "pint --test src tests config",
+        "fix": "pint src tests config",
+        "stan": "phpstan analyse",
+        "test": "phpunit --testdox",
+        "check": [
+            "@lint",
+            "@stan",
+            "@test"
+        ]
     }
 }

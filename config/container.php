@@ -12,6 +12,7 @@ use Akisolu\AnonymousFeedback\Repositories\FeedbackRepositoryInterface;
 use Akisolu\AnonymousFeedback\Repositories\FeedbackRepository;
 use Akisolu\AnonymousFeedback\Controllers\FeedbackController;
 
+/** @var array<string, mixed> $config */
 $config = require __DIR__ . '/config.php';
 
 $builder = new ContainerBuilder();

@@ -14,7 +14,9 @@ abstract class IntegrationTestCase extends TestCase
 
     protected function loadContainer(): void
     {
-        $this->container = require __DIR__ . '/../../config/container.php';
+        /** @var ContainerInterface $container */
+        $container = require __DIR__ . '/../../config/container.php';
+        $this->container = $container;
     }
 
     protected function requireService(string $serviceClass, string $serviceName): void
