@@ -15,7 +15,7 @@ To provide a one-way, anonymous communication channel where any web user can sub
 
 ---
 
-## 🛠️ Functional Requirements (FR)
+## 🛠️ Functional Requirements (RF)
 
 | ID | Description | Acceptance Criteria |
 :--- |:--- |:--- |

@@ -16,7 +16,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 // Test route to verify API status
 if ($uri === '/ping' && $method === 'GET') {
-    echo json_encode(['status' => 'ok', 'message' => 'Prototipo activo en Docker']);
+    echo json_encode(['status' => 'ok', 'message' => 'Prototype active in Docker']);
     exit;
 }
 

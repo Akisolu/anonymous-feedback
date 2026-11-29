@@ -19,7 +19,7 @@ paths:
 - Forbidden to access `Capsule`/`PDO` from Controllers or Services: everything goes through `FeedbackRepositoryInterface` resolved in `config/container.php`.
 
 ## Secrets and dependencies
-- Configuration and secrets come from `.env` (Dotenv `safeLoad()` in `config/config.php`); never commit `.env`.
+- Configuration is loaded from `.env` via Dotenv `safeLoad()` in `config/config.php`; never commit `.env`. If `.env` is missing it silently falls back to default `myapp` database credentials, so never rely on those defaults in production and fail closed instead.
 - Dependency audit in Docker: `docker compose exec app composer audit`.
 - Versions are pinned by `composer.json`/`composer.lock`; review maintainers before adding packages.
 

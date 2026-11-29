@@ -14,13 +14,13 @@ Intended flow: `HTTP Request → Controller → Service (RateLimiter) + Feedback
 - **`src/Models/`** — `Feedback extends Model`: table `feedbacks`, PK `feedback_id`, `$timestamps = false`.
 - **`config/`** — `config.php` (Dotenv `safeLoad`; keys `DB_*`, `REDIS_*`, `RATE_LIMIT_*`) and `container.php` (PHP-DI: `PDO`, `Capsule`, `Predis\Client`, `RateLimiter`, `FeedbackRepositoryInterface`, `FeedbackController`). **`config/routes.php` does not exist yet.**
 - **`tests/Unit/`** — isolated scenarios with mocks and `Tests\Support\FakeRedisClient`.
-- **`tests/Integration/`** — scenarios with real PostgreSQL/Redis. Classes extending `IntegrationTestCase` turn connection failures into *skips* (a skip is **not** green); `FeedbackControllerTest` extends `TestCase` directly.
+- **`tests/Integration/`** — scenarios with real PostgreSQL/Redis. `IntegrationTestCase` skips PostgreSQL (`PDOException`) connection failures; Redis/Predis failures surface as test errors. A skip is **not** green. `FeedbackControllerTest` extends `TestCase` directly.
 - **`tests/Support/`** — `FakeRedisClient` (in-memory Predis double).
 - **`public/index.php`** — prototype entrypoint: `if` checks on `$_SERVER['REQUEST_URI']` (`GET /ping`, `POST /api/feedbacks`) with direct PDO insert. **Intentionally NOT wired to `FeedbackController`** (see `RULES.md`).
 - **`bin/migrate.php` / `schema.sql` / `seed.sql`** — PostgreSQL schema with audit trigger; `seed.sql` is only a placeholder mounted by Docker at initialization.
 
 ## Environment and commands (Docker)
-Copy `.env.example` to `.env` and fill in the values **before** starting Docker: Compose reads `env_file: .env` and interpolates the `DB_*` / `REDIS_*` variables. Use the keys from `.env.example` and `config/config.php` (inside Docker, `DB_HOST=db` and `REDIS_HOST=redis`). `vendor/` is in `.gitignore`.
+Copy `.env.example` to `.env` and fill in the values **before** starting Docker: the project-root `.env` supplies Compose's `${...}` interpolation values, and `env_file: .env` passes them into the services. Use the keys from `.env.example` and `config/config.php` (inside Docker, `DB_HOST=db` and `REDIS_HOST=redis`). `vendor/` is in `.gitignore`.
 
 ```bash
 cp .env.example .env
