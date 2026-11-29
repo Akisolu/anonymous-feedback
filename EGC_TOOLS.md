@@ -1,6 +1,6 @@
 # EGC_TOOLS.md — Global toolbox (not copied into the repo)
 
-Local instructions are `AGENTS.md`, `RULES.md`, `MEMORY.md` and `.opencode/rules/*.md` (see `opencode.json`). The global EGC installation at `~/.config/opencode/` (Windows: `%APPDATA%\opencode\`) supplies the skills, agents and slash commands listed below; those are **not** copied into this repository. Do not copy `agents/` or `skills/` folders here.
+Local instructions are `AGENTS.md`, `RULES.md`, `MEMORY.md`, `EGC_TOOLS.md` and `.opencode/rules/*.md` (see `opencode.json`). The global EGC installation at `~/.config/opencode/` (Windows: `%APPDATA%\opencode\`) supplies the skills, agents and slash commands listed below; those are **not** copied into this repository. Do not copy `agents/` or `skills/` folders here.
 
 ## Relevant global skills (invoked by context)
 
