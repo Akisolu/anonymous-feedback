@@ -1,29 +1,29 @@
-# RULES.md — Reglas duras y no negociables
+# RULES.md — Hard, non-negotiable rules
 
-Solo normas. Los comandos están en `AGENTS.md`; el porqué de las decisiones, en `MEMORY.md`.
+Rules only. Commands live in `AGENTS.md`; the rationale lives in `MEMORY.md`.
 
-## Arquitectura
-- Flujo obligatorio: `HTTP Request → Controller → Service (RateLimiter) + FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL / Redis`.
-- **Prohibido** en `Controllers` y `Services`: instanciar `Feedback` (Eloquent), usar `Capsule`, ejecutar SQL o usar `PDO` directamente. Todo acceso a persistencia pasa por `FeedbackRepositoryInterface`.
-- **Prohibido** resolver dependencias de producción fuera de `config/container.php`. En particular, no llamar `$c->get(Capsule::class)` desde controladores ni fábricas de controladores: el bootstrap global de Eloquent vive únicamente en la fábrica de `FeedbackRepositoryInterface`.
-- Namespaces PSR-4 exactos: `Akisolu\AnonymousFeedback\` → `src/`, `Tests\` → `tests/`.
+## Architecture
+- Mandatory flow: `HTTP Request → Controller → Service (RateLimiter) + FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL / Redis`.
+- **Forbidden** in Controllers and Services: instantiating `Feedback` (Eloquent), using `Capsule`, executing SQL or using `PDO` directly. All persistence goes through `FeedbackRepositoryInterface`.
+- **Forbidden** to resolve production dependencies outside `config/container.php`. In particular, do not call `$c->get(Capsule::class)` from controllers or controller factories: the global Eloquent bootstrap lives only in the `FeedbackRepositoryInterface` factory.
+- Exact PSR-4 namespaces: `Akisolu\AnonymousFeedback\` → `src/`, `Tests\` → `tests/`.
 
-## Código y estilo (estándar Laravel)
-- `declare(strict_types=1);` obligatorio apenas después de `<?php` en todo archivo PHP.
-- Tipado estricto en propiedades, parámetros y retornos. Código limpio para **PHPStan nivel 6+** (`phpstan.neon` analiza `src/` y `tests/`); corregir con phpdoc/anotaciones, sin alterar la lógica de negocio.
-- Formateo exclusivamente con **Laravel Pint** (`pint.json`, preset `laravel` + `declare_strict_types`). No formatear a mano.
+## Code and style (Laravel standard)
+- `declare(strict_types=1);` mandatory right after `<?php` in every PHP file.
+- Strict typing on properties, parameters and return types. Code must be clean for **PHPStan level 6+** (`phpstan.neon` analyses `src/` and `tests/`); fix issues with phpdoc/annotations, without changing business logic.
+- Format exclusively with **Laravel Pint** (`pint.json`, `laravel` preset + `declare_strict_types`). Never format by hand.
 
 ## Testing
-- Mantener paridad de escenarios entre `tests/Unit` y `tests/Integration` (creación 201, validación 422, límite 429).
-- Unitarias: un mock independiente por caso (`createMock`) y `Tests\Support\FakeRedisClient`. Sin PostgreSQL ni Redis reales.
-- Integración: servicios reales. Derivar los límites desde `$_ENV` con la misma guarda del controller (`isset`, `!== ''`, `max(1, ...)`); **nunca hardcodear** `10` / `600` como expectativa.
-- `phpunit.xml` tiene `failOnWarning`, `failOnRisky` y output estricto: sin warnings, sin tests riesgosos, sin impresiones accidentales.
+- Maintain scenario parity between `tests/Unit` and `tests/Integration` (creation 201, validation 422, rate limit 429).
+- Unit tests: one independent mock per case (`createMock`) and `Tests\Support\FakeRedisClient`. No real PostgreSQL or Redis.
+- Integration tests: real services. Derive limits from `$_ENV` using the same guard as the controller (`isset`, `!== ''`, `max(1, ...)`). **Never hardcode** `10` / `600` as expectations.
+- `phpunit.xml` enables `failOnWarning`, `failOnRisky` and strict output: no warnings, no risky tests, no accidental output.
 
-## Guardrails (alcance)
-- **NO modificar `public/index.php`** ni **crear o cablear `config/routes.php`** salvo que el prompt actual lo solicite explícitamente. Hoy ambos están intencionalmente desconectados del `FeedbackController`; `nikic/fast-route` está instalado pero sin usar.
-- No sustituir PostgreSQL por SQLite/MySQL en tests: `schema.sql` usa SERIAL, `ON CONFLICT DO NOTHING` y el trigger plpgsql `feedback_state_change()`.
-- No cambiar `schema.sql` ni la semántica del trigger sin una decisión registrada en `MEMORY.md`.
+## Guardrails (scope)
+- **DO NOT modify `public/index.php`** and **do not create or wire `config/routes.php`** unless the current prompt explicitly requests it. Today both are intentionally disconnected from `FeedbackController`; `nikic/fast-route` is installed but unused.
+- Do not replace PostgreSQL with SQLite/MySQL in tests: `schema.sql` uses SERIAL, `ON CONFLICT DO NOTHING` and the plpgsql trigger `feedback_state_change()`.
+- Do not change `schema.sql` or the trigger semantics without a decision recorded in `MEMORY.md`.
 
 ## Definition of Done
-- Ningún cambio está terminado sin `docker compose exec app composer check` al 100% verde, en este orden: `@lint` (Pint `--test`) → `@stan` (PHPStan) → `@test` (PHPUnit `--testdox`).
-- Un test marcado como *skipped* **no** cuenta como verde: verificar que `db` y `redis` estén *healthy* antes de dar por cerrada la tarea.
+- No change is complete without `docker compose exec app composer check` passing 100%, in this order: `@lint` (Pint `--test`) → `@stan` (PHPStan) → `@test` (PHPUnit `--testdox`).
+- A test marked as *skipped* does **not** count as green: verify that `db` and `redis` are healthy before closing the task.

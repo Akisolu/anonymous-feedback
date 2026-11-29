@@ -14,19 +14,19 @@ header('Content-Type: application/json');
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-// Ruta de prueba para verificar el estado de la API
+// Test route to verify API status
 if ($uri === '/ping' && $method === 'GET') {
     echo json_encode(['status' => 'ok', 'message' => 'Prototipo activo en Docker']);
     exit;
 }
 
-// Endpoint del prototipo para registrar feedback anónimo
+// Prototype endpoint for storing anonymous feedback
 if ($uri === '/api/feedbacks' && $method === 'POST') {
     $input = json_decode(file_get_contents('php://input'), true);
 
     if (empty($input['message'])) {
         http_response_code(400);
-        echo json_encode(['error' => 'El campo message es obligatorio']);
+        echo json_encode(['error' => 'The message field is required']);
         exit;
     }
 
@@ -39,7 +39,7 @@ if ($uri === '/api/feedbacks' && $method === 'POST') {
 
     http_response_code(201);
     echo json_encode([
-        'message' => 'Feedback registrado exitosamente',
+        'message' => 'Feedback registered successfully',
         'data' => [
             'feedback_id' => (int) $result['feedback_id'],
             'content' => $input['message'],
@@ -49,6 +49,6 @@ if ($uri === '/api/feedbacks' && $method === 'POST') {
     exit;
 }
 
-// Ruta no encontrada
+// Route not found
 http_response_code(404);
-echo json_encode(['error' => 'Ruta no encontrada']);
+echo json_encode(['error' => 'Route not found']);

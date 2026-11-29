@@ -78,10 +78,10 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
         $repositoryMock = $this->createMock(FeedbackRepositoryInterface::class);
         $repositoryMock->expects($this->once())
             ->method('create')
-            ->with('Mensaje simulado por mock unitario')
+            ->with('Message mocked in unit test')
             ->willReturn([
                 'feedback_id' => 99,
-                'message'     => 'Mensaje simulado por mock unitario',
+                'message'     => 'Message mocked in unit test',
                 'state_id'    => 1,
                 'created_at'  => '2026-09-22 20:00:00',
             ]);
@@ -93,7 +93,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
             self::DECAY_SECONDS
         );
 
-        $payload = json_encode(['message' => 'Mensaje simulado por mock unitario']);
+        $payload = json_encode(['message' => 'Message mocked in unit test']);
         $request = Request::create(
             '/api/feedbacks',
             'POST',
@@ -135,7 +135,7 @@ public function testConstructorFallbackBehaviorWithEnvironmentVariables(): void
             self::DECAY_SECONDS
         );
 
-        $payload = json_encode(['message' => 'Intento bloqueado']);
+        $payload = json_encode(['message' => 'Blocked attempt']);
         $request = Request::create(
             '/api/feedbacks',
             'POST',

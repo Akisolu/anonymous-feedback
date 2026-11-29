@@ -3,32 +3,32 @@ paths:
   - "**/*.php"
   - "**/composer.json"
 ---
-# PHP Coding Style (adaptación local)
+# PHP Coding Style (local adaptation)
 
-> Adaptación de la regla global `php/coding-style.md` para `anonymous-feedback`. Precedencia: este archivo y `RULES.md` sobre las reglas generales de EGC. Las skills globales se consumen desde EGC, no se copian al repo.
+> Local adaptation of the global `php/coding-style.md` rule for `anonymous-feedback`. Precedence: this file and `RULES.md` over general EGC rules. Global skills are consumed from EGC, not copied into the repo.
 
-## Estándar oficial del proyecto
-- Formato con **Laravel Pint**, preset `laravel` (`pint.json`) y `declare_strict_types`. No usar PHP-CS-Fixer ni PSR-12 como estándar alternativo.
-- `declare(strict_types=1);` obligatorio apenas después de `<?php` en todo archivo PHP.
-- Tipado estricto en propiedades, parámetros y retornos; análisis con **PHPStan nivel 6+** (`phpstan.neon`, `src/` y `tests/`).
-- Comandos oficiales (siempre en Docker): `docker compose exec app composer fix`, `docker compose exec app composer lint`, `docker compose exec app composer stan`.
+## Official project standard
+- Format with **Laravel Pint**, `laravel` preset (`pint.json`) and `declare_strict_types`. Do not use PHP-CS-Fixer or PSR-12 as an alternative standard.
+- `declare(strict_types=1);` mandatory right after `<?php` in every PHP file.
+- Strict typing on properties, parameters and return types; analysis with **PHPStan level 6+** (`phpstan.neon`, `src/` and `tests/`).
+- Official commands (always in Docker): `docker compose exec app composer fix`, `docker compose exec app composer lint`, `docker compose exec app composer stan`.
 
-## Entorno
-- Toda ejecución de PHP, Composer, PHPUnit, Pint o PHPStan va por `docker compose exec app ...`. No asumir PHP/Composer en el host.
-- `vendor/` está en `.gitignore`: `docker compose exec app composer install` antes de cualquier verificación.
-- Configuración desde `.env` (copia de `.env.example`); secretos nunca commiteados.
+## Environment
+- Every execution of PHP, Composer, PHPUnit, Pint or PHPStan goes through `docker compose exec app ...`. Do not assume PHP/Composer on the host.
+- `vendor/` is in `.gitignore`: run `docker compose exec app composer install` before any verification.
+- Configuration comes from `.env` (copy of `.env.example`); never commit secrets.
 
-## Arquitectura aplicada
-- Controllers delgados: transporte, validación, serialización y códigos HTTP. Reglas de negocio en Services; persistencia solo vía `FeedbackRepositoryInterface`.
-- Prohibido en Controllers y Services: instanciar `Feedback`, usar `Capsule`, ejecutar SQL o usar `PDO`. Resolver dependencias en `config/container.php` (PHP-DI).
-- Guardrail crítico: no modificar `public/index.php` ni crear/cablear `config/routes.php` salvo solicitud explícita en el prompt actual.
+## Applied architecture
+- Thin Controllers: transport, validation, serialisation and HTTP status codes. Business rules in Services; persistence only through `FeedbackRepositoryInterface`.
+- Forbidden in Controllers and Services: instantiating `Feedback`, using `Capsule`, executing SQL or using `PDO`. Resolve dependencies in `config/container.php` (PHP-DI).
+- Critical guardrail: do not modify `public/index.php` or create/wire `config/routes.php` unless explicitly requested in the current prompt.
 
-## Immutabilidad, imports y errores
-- Preferir propiedades `readonly` y DTOs para payloads entre capas; arrays solo para mapas simples.
-- `use` explícitos para clases, interfaces y traits. Evitar el namespace global salvo decisión explícita.
-- Excepciones para estados excepcionales; no ocultar fallos devolviendo `false`/`null`.
-- Convertir y validar el input HTTP antes de que llegue a la lógica de dominio.
+## Immutability, imports and errors
+- Prefer `readonly` properties and DTOs for payloads crossing layers; arrays only for simple maps.
+- Explicit `use` statements for classes, interfaces and traits. Avoid the global namespace unless explicitly decided.
+- Throw exceptions for exceptional states; do not hide failures by returning `false`/`null`.
+- Validate and convert HTTP input before it reaches domain logic.
 
-## Referencias globales (no copiar)
+## Global references (do not copy)
 - Skills: `laravel-patterns`, `backend-patterns`, `tdd-workflow`.
-- Subagentes: `@code-architect`, `@code-reviewer`.
+- Subagents: `@code-architect`, `@code-reviewer`.

@@ -5,24 +5,24 @@ paths:
   - "**/phpunit.xml.dist"
   - "**/composer.json"
 ---
-# PHP Testing (adaptación local)
+# PHP Testing (local adaptation)
 
-> Adaptación de la regla global `php/testing.md` para `anonymous-feedback`. Precedencia: este archivo y `RULES.md` sobre las reglas generales de EGC.
+> Local adaptation of the global `php/testing.md` rule for `anonymous-feedback`. Precedence: this file and `RULES.md` over general EGC rules.
 
-## Framework y ejecución
-- PHPUnit 13 (`phpunit/phpunit`) con suites `Unit` e `Integration` declaradas en `phpunit.xml`. Pest no está configurado: no introducirlo.
-- Todo se ejecuta en Docker: `docker compose exec app composer test`, `docker compose exec app composer test -- --filter <nombre>`, `docker compose exec app composer test -- --testsuite Unit`.
-- `phpunit.xml` usa `failOnWarning`, `failOnRisky`, output estricto y `APP_ENV=testing`: sin warnings ni impresiones accidentales.
+## Framework and execution
+- PHPUnit 13 (`phpunit/phpunit`) with `Unit` and `Integration` suites declared in `phpunit.xml`. Pest is not configured: do not introduce it.
+- Everything runs in Docker: `docker compose exec app composer test`, `docker compose exec app composer test -- --filter <name>`, `docker compose exec app composer test -- --testsuite Unit`.
+- `phpunit.xml` uses `failOnWarning`, `failOnRisky`, strict output and `APP_ENV=testing`: no warnings, no risky tests, no accidental output.
 
-## Organización y paridad
-- `tests/Unit`: mocks independientes por caso (`createMock`) y `Tests\Support\FakeRedisClient`. Sin PostgreSQL ni Redis reales.
-- `tests/Integration`: PostgreSQL y Redis reales resueltos desde `config/container.php`. `IntegrationTestCase::requireService()` convierte fallos de conexión en *skip*: un skip **no** cuenta como verde.
-- Paridad de escenarios `201`, `422` y `429` entre ambas suites.
-- En integración, derivar los límites desde `$_ENV` con la misma guarda del controller (`isset`, `!== ''`, `max(1, ...)`). Nunca hardcodear `10`/`600` como expectativa.
+## Organisation and parity
+- `tests/Unit`: one independent mock per case (`createMock`) and `Tests\Support\FakeRedisClient`. No real PostgreSQL or Redis.
+- `tests/Integration`: real PostgreSQL and Redis resolved from `config/container.php`. `IntegrationTestCase::requireService()` turns connection failures into *skips*: a skip is **not** green.
+- Scenario parity for `201`, `422` and `429` between both suites.
+- In integration tests, derive limits from `$_ENV` with the same guard as the controller (`isset`, `!== ''`, `max(1, ...)`). Never hardcode `10`/`600` as expectations.
 
-## Cobertura y DoD
-- Cobertura (si el driver está disponible): `docker compose exec app vendor/bin/phpunit --coverage-text`.
-- DoD: `docker compose exec app composer check` (Pint `--test` → PHPStan → PHPUnit `--testdox`) al 100%, sin skips.
+## Coverage and DoD
+- Coverage (if the driver is available): `docker compose exec app vendor/bin/phpunit --coverage-text`.
+- DoD: `docker compose exec app composer check` (Pint `--test` → PHPStan → PHPUnit `--testdox`) passing 100%, with no skips.
 
-## Convivencia con EGC global
-- Usar `/tdd` y `@tdd-guide` para el ciclo RED → GREEN → REFACTOR. Las skills `tdd-workflow` y `laravel-tdd` se invocan desde EGC global, no se copian.
+## coexistence with global EGC
+- Use `/tdd` and `@tdd-guide` for the RED → GREEN → REFACTOR cycle. The `tdd-workflow` and `laravel-tdd` skills are invoked from global EGC, not copied.

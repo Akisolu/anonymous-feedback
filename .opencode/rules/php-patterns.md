@@ -3,27 +3,27 @@ paths:
   - "**/*.php"
   - "**/composer.json"
 ---
-# PHP Patterns (adaptación local)
+# PHP Patterns (local adaptation)
 
-> Adaptación de la regla global `php/patterns.md` para `anonymous-feedback`. Precedencia: este archivo y `RULES.md` sobre las reglas generales de EGC.
+> Local adaptation of the global `php/patterns.md` rule for `anonymous-feedback`. Precedence: this file and `RULES.md` over general EGC rules.
 
-## Capas y responsabilidades
-- Flujo: `HTTP Request → FeedbackController → RateLimiter + FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL / Redis`.
-- Controllers: solo transporte (validación, serialización, códigos HTTP). Reglas de negocio en Services; acceso a datos detrás de `FeedbackRepositoryInterface`.
-- Prohibido en Controllers y Services: `new Feedback`, `Capsule`, SQL o `PDO`. El bootstrap global de Eloquent vive en la fábrica del repositorio dentro de `config/container.php`.
+## Layers and responsibilities
+- Flow: `HTTP Request → FeedbackController → RateLimiter + FeedbackRepositoryInterface → FeedbackRepository → PostgreSQL / Redis`.
+- Controllers: transport only (validation, serialisation, HTTP status codes). Business rules in Services; data access behind `FeedbackRepositoryInterface`.
+- Forbidden in Controllers and Services: `new Feedback`, `Capsule`, SQL or `PDO`. The global Eloquent bootstrap lives in the repository factory inside `config/container.php`.
 
-## Dependency Injection
-- Toda resolución de producción se centraliza en `config/container.php` (PHP-DI). No service-locator en controladores ni llamadas redundantes como `$c->get(Capsule::class)` fuera de la fábrica del repositorio.
-- Depender de interfaces o contratos estrechos, no de globals del framework. Colaboradores por constructor para testear sin HTTP.
-- `FeedbackController` recibe `FeedbackRepositoryInterface` y `RateLimiter`; los límites se resuelven en el constructor desde `$_ENV` con validación de cadena vacía y piso `max(1, ...)`.
+## Dependency injection
+- All production dependency resolution is centralised in `config/container.php` (PHP-DI). No service locator in controllers and no redundant calls such as `$c->get(Capsule::class)` outside the repository factory.
+- Depend on interfaces or narrow contracts, not framework globals. Pass collaborators through constructors so services are testable without HTTP.
+- `FeedbackController` receives `FeedbackRepositoryInterface` and `RateLimiter`; limits are resolved in the constructor from `$_ENV` with an empty-string guard and a `max(1, ...)` floor.
 
-## DTOs, value objects y límites
-- Preferir DTOs/objetos de valor para payloads complejos; hoy el repositorio devuelve `array<string, mixed>` documentado, sin convertirlo en nueva capa salvo necesidad real.
-- Aislar modelos Eloquent de decisiones de dominio y envolver SDKs de terceros (Predis) detrás de contratos propios.
+## DTOs, value objects and boundaries
+- Prefer DTOs/value objects for complex payloads; today the repository returns a documented `array<string, mixed>`—do not add a new layer unless needed.
+- Isolate Eloquent models from domain decisions and wrap third-party SDKs (Predis) behind your own contracts.
 
-## Guardrail de entrada HTTP
-- `public/index.php` y `config/routes.php` NO se modifican ni se cablean hasta que se pida explícitamente. `nikic/fast-route` está instalado pero sin usar.
+## HTTP entrypoint guardrail
+- `public/index.php` and `config/routes.php` must NOT be modified or wired until explicitly requested. `nikic/fast-route` is installed but unused.
 
-## Referencias globales (no copiar)
+## Global references (do not copy)
 - Skills: `api-design`, `laravel-patterns`, `hexagonal-architecture`.
-- Subagente: `@code-architect`.
+- Subagent: `@code-architect`.
